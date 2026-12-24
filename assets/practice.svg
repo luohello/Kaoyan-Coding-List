@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="125" height="28" viewBox="0 0 125 28" role="img" aria-label="在线打卡版">
+  <title>在线打卡版</title>
+  <rect width="125" height="28" rx="5" fill="#08795e"/>
+  <path stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M16 8h-4v13h13v-5m-7-9h8v8m0-8L16 17"/>
+  <g fill="white" font-size="13" font-family="system-ui, Microsoft YaHei, sans-serif" text-anchor="middle">
+    <text x="76" y="19" font-weight="600">在线打卡版</text>
+  </g>
+</svg>

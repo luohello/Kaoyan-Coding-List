@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="28" viewBox="0 0 162 28" role="img" aria-label="适用人群：零基础/跨考">
+  <title>适用人群：零基础/跨考</title>
+  <rect width="162" height="28" rx="5" fill="#326a9e"/>
+  <path fill="#25384b" d="M5 0H76v28H5q-5 0-5-5V5q0-5 5-5z"/>
+  <g fill="white" font-size="13" font-family="system-ui, Microsoft YaHei, sans-serif" text-anchor="middle">
+    <text x="38" y="19">适用人群</text>
+    <text x="119" y="19" font-weight="600">零基础 / 跨考</text>
+  </g>
+</svg>

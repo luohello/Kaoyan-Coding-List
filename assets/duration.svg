@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="28" viewBox="0 0 150 28" role="img" aria-label="刷题周期：30~60天">
+  <title>刷题周期：30~60天</title>
+  <rect width="150" height="28" rx="5" fill="#6751a4"/>
+  <path fill="#25384b" d="M5 0H76v28H5q-5 0-5-5V5q0-5 5-5z"/>
+  <g fill="white" font-size="13" font-family="system-ui, Microsoft YaHei, sans-serif" text-anchor="middle">
+    <text x="38" y="19">刷题周期</text>
+    <text x="113" y="19" font-weight="600">30~60 天</text>
+  </g>
+</svg>
