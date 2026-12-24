@@ -30,7 +30,7 @@
 上表记录于 2026 年 12 月 24 日。Codeforces 按[提交记录](https://codeforces.com/api/user.status?handle=luohello)中通过的题目去重统计。不同平台可能有重题，就不加起来算了。
 
 <details>
-<summary>题单怎么用？点开看 10 秒演示</summary>
+<summary>题单怎么用？点开看 10 秒演示，不用担心进度损失，只要在同一个浏览器上做就行，别开无痕，浏览器历史会保留记录</summary>
 
 [![按难度筛题、勾选进度，对比力扣和洛谷的 C++ 写法](assets/demo.gif)](https://luohello.github.io/Kaoyan-Coding-List/)
 
