@@ -1,0 +1,4 @@
+# 本地草稿不随 git add . 一起公开。
+*
+!.gitignore
+!README.md

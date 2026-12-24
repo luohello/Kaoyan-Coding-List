@@ -49,13 +49,22 @@ function renderNav(pool) {
 function tile(t) {
   const {lc,p,key} = t;
   const checked = done.has(key);
+  const files = typeof solutionFiles === 'undefined' ? [] : (solutionFiles[key] || []);
+  const links = files.map(path => {
+    const ext = path.split('.').pop();
+    const label = files.length === 1 ? '代码' : ext;
+    return `<a class="solution" href="https://github.com/luohello/Kaoyan-Coding-List/blob/main/solutions/${path}" target="_blank" rel="noopener" aria-label="查看小罗的 ${p.id} 代码（${ext}）">${label}</a>`;
+  }).join('');
   return `<div class="task ${checked?'done':''}">
     <input type="checkbox" data-key="${key}" aria-label="完成 ${p.id} ${esc(p.title)}" ${checked?'checked':''}>
     <a target="_blank" rel="noopener" href="${p.url}">
       <div class="meta"><b class="${lc?'lc':'lg'}">${lc?'力扣':'洛谷'}</b>${p.id}<span class="level l${['简单','中等','困难'].indexOf(p.level)}">${p.level}</span></div>
       <strong>${esc(p.title)}</strong>
     </a>
-    <button class="hint" data-hint="${key}" aria-label="${p.id} 分层提示"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/></svg>提示</button>
+    <div class="actions">
+      <button class="hint" data-hint="${key}" aria-label="${p.id} 分层提示"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/></svg>提示</button>
+      ${links}
+    </div>
   </div>`;
 }
 function chapterPanel(c, visible, pool) {
