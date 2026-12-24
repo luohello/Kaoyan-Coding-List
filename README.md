@@ -42,4 +42,6 @@
 
 ## 致谢
 
-整理这份题单时，我参考了灵神（灵茶山艾府）的[《分享｜如何科学刷题？》](https://leetcode.cn/discuss/post/3141566/ru-he-ke-xue-shua-ti-by-endlesscheng-q3yd/)和洛谷的[《能力全面提升综合题单》](https://www.luogu.com.cn/training/9391)。感谢灵神，也感谢参与整理洛谷题单的各位！
+整理这份题单时，我参考了自己这三年的算法学习路线，也参考了灵神（灵茶山艾府）的[《分享｜如何科学刷题？》](https://leetcode.cn/discuss/post/3141566/ru-he-ke-xue-shua-ti-by-endlesscheng-q3yd/)和洛谷的[《能力全面提升综合题单》](https://www.luogu.com.cn/training/9391)。
+
+感谢灵神，也感谢参与整理洛谷题单的各位！
