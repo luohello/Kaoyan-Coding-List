@@ -1,32 +1,41 @@
-<h1 align="center">考研复试机考急救包</h1>
+大家好，我是小罗。这份题单最早是给我一个哥们整理的。他在准备华五的考研复试机考，本科学的是计算机，没打过竞赛，算法基本从零学起。我自己刷了三年题，就照着他的基础，挑了些我觉得复试前这两三个月值得练的题。估计跟他情况差不多的同学也不少，干脆放出来，大家一起用。
 
-<p align="center"><strong>给 0 算法基础考研党的 60 天复试机考急救包：用「力扣练算法 × 洛谷练 ACM 输入输出」双轨速通</strong></p>
+**[点这里看题单、打卡](https://luohello.github.io/Kaoyan-Coding-List/)**
 
-<p align="center">
-  <img src="assets/audience.svg" alt="适用人群：零基础 / 跨考" height="28">
-  <img src="assets/duration.svg" alt="刷题周期：30~60 天" height="28">
-  <a href="https://luohello.github.io/Kaoyan-Coding-List/"><img src="assets/practice.svg" alt="打开在线打卡版" height="28"></a>
-  <a href="https://github.com/luohello/Kaoyan-Coding-List/stargazers"><img src="https://img.shields.io/github/stars/luohello/Kaoyan-Coding-List?style=for-the-badge&amp;logo=github&amp;label=Stars&amp;color=08795e&amp;labelColor=25384b" alt="GitHub Stars" height="28"></a>
-</p>
+## 来自小罗的建议
 
-<p align="center">
-  <a href="https://luohello.github.io/Kaoyan-Coding-List/"><img src="assets/demo.gif" width="100%" alt="10 秒演示：筛选 P0，勾选两道入门题，查看章节进度，再对比力扣与洛谷的 C++ 写法"></a>
-</p>
+0. 这份题单是给临时备战复试机考的同学用的。要是准备打竞赛，直接拿它当训练计划就不太合适了。
+1. 我是按我哥们的水平选的题。你要是也没怎么刷过题，可以从第 0 章开始。同样是算 `a + b`，在力扣上交一次，再去洛谷交一次，就知道两边差在哪儿了。
+2. **用 C++ 的话，STL 一定要练。** 比如读进来一串数，要去重、排序、统计每个数出现了几次，你得知道用什么容器，自己能写出来。
+3. 题单里的题主要是抛砖引玉。比如做完一道前缀和，看题解觉得懂了，关掉题解又写不出来，那就搜「前缀和」，再找几道同类题练练。
+4. 题目大致从易到难排，顺序仅供参考。已经会的可以跳过，小节最后几道要是卡了很久，也可以先放一放。复试就剩两三个月，没必要跟一道题死磕。
+5. **力扣练算法，洛谷练标准输入输出。同一组题可以二选一。** 平时习惯刷力扣的同学，记得留点时间去洛谷，自己从 `main` 写起，尤其练练多组输入和带空格的整行读取。
+6. 有题目选得不合适，或者想给打卡页加点有意思的功能，欢迎[提个 Issue](https://github.com/luohello/Kaoyan-Coding-List/issues)，咱们一起完善。
 
-## 复试只剩两三个月，怎么练？
+## 我自己刷了多少题
 
-| 备考方式 | 容易卡在哪儿 | 在这里怎么练 |
-| --- | --- | --- |
-| 直接刷竞赛题单 | 枚举还没写熟，就遇到了数论和线段树 | 按 **P0 保底 → P1 提分 → P2 选做** 筛选。先练输入输出、模拟和字符串，争取拿稳前两题。 |
-| 只刷力扣 Hot 100 | 函数会写，换成整道题却不知道怎么读多组数据，或用 `getline` 读到了空行 | **每个力扣练习小节都配有洛谷题**。先练算法，再自己写 `main`，按题面读入并输出。 |
-| 零散看视频或 PDF | 容易忘记上次练到哪，搜题解又直接看到了完整代码 | 在**在线工作台**勾选进度，卡住时先看知识点，再展开第二层提示。考前用 **5 个 C++ 模板**复习常见输入输出。 |
+我水平有限，把几个 OJ 的主页贴在这儿，大家可以点进去看看，也好判断上面的建议对自己有没有用。
 
-### [打开工作台，先做一道加法题](https://luohello.github.io/Kaoyan-Coding-List/)
+| 我的主页 | 通过题数 | 比赛成绩 |
+| --- | ---: | --- |
+| [力扣 · luohello](https://leetcode.cn/u/luohello/) | 717 | 竞赛分 1951，全球前 5.1% |
+| [洛谷 · lawhello](https://www.luogu.com.cn/user/1196460) | 465 | Elo 1450（最近一次计分赛后） |
+| [牛客 · Hel0](https://ac.nowcoder.com/acm/contest/profile/169866517) | [145](https://ac.nowcoder.com/acm/contest/profile/169866517/practice-coding) | Rating 1412，打过 16 场计分赛 |
+| [Codeforces · luohello](https://codeforces.com/profile/luohello) | 137 | Pupil，当前 1276，最高 1277 |
 
-在第 0 章的 **0.1 最简输入输出** 里，先做力扣 2235，再做洛谷 P1001。两题都用 `12` 和 `5` 测试。一边要返回 `17`，另一边要把 `17` 打印出来。写完再点「双栏代码对比」，看看两份程序差在哪儿。
+另外我也在杭电 OJ（HDU）和北大 OJ（POJ）刷过题，CCF 考过 320 分。
 
-- **18 章 · 66 个小节 · 133 条练习**。P0、P1、P2 表示备考优先级，简单、中等、困难表示题目难度。可以按章节选练，也可以直接搜题号。
-- **进度保存在当前浏览器**，无需登录，不跨设备同步。清除网站数据会清空打卡记录。
-- **离线使用**可以[下载仓库](https://github.com/luohello/Kaoyan-Coding-List/archive/refs/heads/main.zip)，解压后打开 `docs/index.html`。访问力扣和洛谷原题需要联网。
+上表记录于 2026 年 12 月 24 日。Codeforces 按[提交记录](https://codeforces.com/api/user.status?handle=luohello)中通过的题目去重统计。不同平台可能有重题，就不加起来算了。
 
-发现题目链接失效，或想推荐更适合复试的配对题？欢迎[提交 Issue](https://github.com/luohello/Kaoyan-Coding-List/issues)。
+<details>
+<summary>题单怎么用？点开看 10 秒演示</summary>
+
+[![按难度筛题、勾选进度，对比力扣和洛谷的 C++ 写法](assets/demo.gif)](https://luohello.github.io/Kaoyan-Coding-List/)
+
+题单一共 18 章、66 个小节、133 条练习。可以按章节和难度挑题，也可以直接搜题号。卡住时先点「提示」，想再看一步就展开第二层。第 0 章有一道加法题能对照两种提交方式，右上角的「考场模板」里还有 5 个 C++ 输入输出示例。
+
+打卡进度保存在当前浏览器，换设备不会同步，清除网站数据也会清掉进度。想离线看题单，可以[下载仓库](https://github.com/luohello/Kaoyan-Coding-List/archive/refs/heads/main.zip)，解压后打开 `docs/index.html`。去力扣和洛谷看原题仍需联网。
+
+</details>
+
+我选题时参考了[洛谷题单](https://www.luogu.com.cn/training/list)和[灵神题单](https://leetcode.cn/discuss/post/3141566/ru-he-ke-xue-shua-ti-by-endlesscheng-q3yd/)。

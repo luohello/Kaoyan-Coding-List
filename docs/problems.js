@@ -6,7 +6,6 @@ const chapters = [
       {
         "id": "0.1",
         "title": "最简输入输出",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 2235",
@@ -29,7 +28,6 @@ const chapters = [
       {
         "id": "0.2",
         "title": "浮点数格式化输出",
-        "priority": 0,
         "problems": [
           {
             "id": "P5706",
@@ -44,7 +42,6 @@ const chapters = [
       {
         "id": "0.3",
         "title": "含空格整行读取",
-        "priority": 0,
         "problems": [
           {
             "id": "P5015",
@@ -65,7 +62,6 @@ const chapters = [
       {
         "id": "1.1",
         "title": "枚举",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 2094",
@@ -88,7 +84,6 @@ const chapters = [
       {
         "id": "1.2",
         "title": "模拟",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 661",
@@ -111,7 +106,6 @@ const chapters = [
       {
         "id": "1.3",
         "title": "日期模拟",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 1154",
@@ -141,7 +135,6 @@ const chapters = [
       {
         "id": "1.4",
         "title": "进制转换",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 504",
@@ -170,7 +163,6 @@ const chapters = [
       {
         "id": "2.1",
         "title": "基础位运算",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 136",
@@ -193,7 +185,6 @@ const chapters = [
       {
         "id": "2.2",
         "title": "最大公约数与最小公倍数",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 1979",
@@ -216,7 +207,6 @@ const chapters = [
       {
         "id": "2.3",
         "title": "质数判定",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 2614",
@@ -239,7 +229,6 @@ const chapters = [
       {
         "id": "2.4",
         "title": "快速幂",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 1922",
@@ -262,7 +251,6 @@ const chapters = [
       {
         "id": "2.5",
         "title": "矩阵快速幂",
-        "priority": 2,
         "problems": [
           {
             "id": "LC 509",
@@ -285,7 +273,6 @@ const chapters = [
       {
         "id": "2.6",
         "title": "同余与乘法逆元",
-        "priority": 2,
         "problems": [
           {
             "id": "LC 2400",
@@ -314,7 +301,6 @@ const chapters = [
       {
         "id": "3.1",
         "title": "vector",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 1929",
@@ -337,7 +323,6 @@ const chapters = [
       {
         "id": "3.2",
         "title": "string",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 58",
@@ -360,7 +345,6 @@ const chapters = [
       {
         "id": "3.3",
         "title": "stack",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 150",
@@ -383,7 +367,6 @@ const chapters = [
       {
         "id": "3.4",
         "title": "set",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 349",
@@ -406,7 +389,6 @@ const chapters = [
       {
         "id": "3.5",
         "title": "multiset",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 1046",
@@ -429,7 +411,6 @@ const chapters = [
       {
         "id": "3.6",
         "title": "map",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 387",
@@ -452,7 +433,6 @@ const chapters = [
       {
         "id": "3.7",
         "title": "queue",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 1823",
@@ -475,7 +455,6 @@ const chapters = [
       {
         "id": "3.8",
         "title": "priority_queue",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 703",
@@ -504,7 +483,6 @@ const chapters = [
       {
         "id": "4.1",
         "title": "排序",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 1636",
@@ -527,7 +505,6 @@ const chapters = [
       {
         "id": "4.2",
         "title": "基础贪心",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 455",
@@ -550,7 +527,6 @@ const chapters = [
       {
         "id": "4.3",
         "title": "区间贪心",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 435",
@@ -573,7 +549,6 @@ const chapters = [
       {
         "id": "4.4",
         "title": "分数背包",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 1710",
@@ -602,7 +577,6 @@ const chapters = [
       {
         "id": "5.1",
         "title": "线性 DP",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 120",
@@ -625,7 +599,6 @@ const chapters = [
       {
         "id": "5.1.1",
         "title": "最大连续子数组和",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 53",
@@ -648,7 +621,6 @@ const chapters = [
       {
         "id": "5.1.2",
         "title": "最长递增子序列 LIS",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 300",
@@ -671,7 +643,6 @@ const chapters = [
       {
         "id": "5.1.3",
         "title": "最长公共子序列 LCS",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 1143",
@@ -694,7 +665,6 @@ const chapters = [
       {
         "id": "5.1.4",
         "title": "最长公共子串",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 718",
@@ -717,7 +687,6 @@ const chapters = [
       {
         "id": "5.2",
         "title": "区间 DP",
-        "priority": 2,
         "problems": [
           {
             "id": "LC 516",
@@ -746,7 +715,6 @@ const chapters = [
       {
         "id": "6.1",
         "title": "01 背包",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 416",
@@ -769,7 +737,6 @@ const chapters = [
       {
         "id": "6.2",
         "title": "完全背包",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 322",
@@ -792,7 +759,6 @@ const chapters = [
       {
         "id": "6.3",
         "title": "多重背包",
-        "priority": 2,
         "problems": [
           {
             "id": "LC 2585",
@@ -815,7 +781,6 @@ const chapters = [
       {
         "id": "6.4",
         "title": "混合背包（01 与完全）",
-        "priority": 2,
         "problems": [
           {
             "id": "LC 2915",
@@ -844,7 +809,6 @@ const chapters = [
       {
         "id": "7.1",
         "title": "一维前缀和",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 303",
@@ -867,7 +831,6 @@ const chapters = [
       {
         "id": "7.2",
         "title": "一维差分",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 1109",
@@ -890,7 +853,6 @@ const chapters = [
       {
         "id": "7.3",
         "title": "二维前缀和",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 304",
@@ -913,7 +875,6 @@ const chapters = [
       {
         "id": "7.4",
         "title": "离散化",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 1331",
@@ -942,7 +903,6 @@ const chapters = [
       {
         "id": "8.1",
         "title": "相向双指针",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 881",
@@ -965,7 +925,6 @@ const chapters = [
       {
         "id": "8.2",
         "title": "同向双指针",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 209",
@@ -988,7 +947,6 @@ const chapters = [
       {
         "id": "8.3",
         "title": "定长滑动窗口",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 643",
@@ -1017,7 +975,6 @@ const chapters = [
       {
         "id": "9.1",
         "title": "基础二分查找",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 34",
@@ -1040,7 +997,6 @@ const chapters = [
       {
         "id": "9.2",
         "title": "二分答案",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 875",
@@ -1069,7 +1025,6 @@ const chapters = [
       {
         "id": "10.1",
         "title": "单调栈",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 739",
@@ -1092,7 +1047,6 @@ const chapters = [
       {
         "id": "10.2",
         "title": "单调队列",
-        "priority": 2,
         "problems": [
           {
             "id": "LC 239",
@@ -1121,7 +1075,6 @@ const chapters = [
       {
         "id": "11.1",
         "title": "DFS",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 79",
@@ -1144,7 +1097,6 @@ const chapters = [
       {
         "id": "11.2",
         "title": "记忆化 DFS",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 329",
@@ -1167,7 +1119,6 @@ const chapters = [
       {
         "id": "11.3",
         "title": "BFS",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 1926",
@@ -1190,7 +1141,6 @@ const chapters = [
       {
         "id": "11.4",
         "title": "回溯求全排列",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 46",
@@ -1213,7 +1163,6 @@ const chapters = [
       {
         "id": "11.5",
         "title": "回溯求组合",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 77",
@@ -1242,7 +1191,6 @@ const chapters = [
       {
         "id": "12.1",
         "title": "二叉树的遍历",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 94",
@@ -1265,7 +1213,6 @@ const chapters = [
       {
         "id": "12.2",
         "title": "根据中序与后序遍历建树",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 106",
@@ -1288,7 +1235,6 @@ const chapters = [
       {
         "id": "12.3",
         "title": "层序遍历与最大深度",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 102",
@@ -1324,7 +1270,6 @@ const chapters = [
       {
         "id": "13.1",
         "title": "并查集",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 547",
@@ -1347,7 +1292,6 @@ const chapters = [
       {
         "id": "13.2",
         "title": "Kruskal 最小生成树",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 1584",
@@ -1370,7 +1314,6 @@ const chapters = [
       {
         "id": "13.3",
         "title": "Prim 最小生成树",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 1584",
@@ -1399,7 +1342,6 @@ const chapters = [
       {
         "id": "14.1",
         "title": "图的存储",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 1971",
@@ -1422,7 +1364,6 @@ const chapters = [
       {
         "id": "14.2",
         "title": "图的遍历与连通性",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 200",
@@ -1445,7 +1386,6 @@ const chapters = [
       {
         "id": "14.3",
         "title": "拓扑排序",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 207",
@@ -1474,7 +1414,6 @@ const chapters = [
       {
         "id": "15.1",
         "title": "堆优化 Dijkstra",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 743",
@@ -1497,7 +1436,6 @@ const chapters = [
       {
         "id": "15.2",
         "title": "Floyd",
-        "priority": 1,
         "problems": [
           {
             "id": "LC 1334",
@@ -1526,7 +1464,6 @@ const chapters = [
       {
         "id": "16.1",
         "title": "基础字符串处理",
-        "priority": 0,
         "problems": [
           {
             "id": "LC 125",
@@ -1556,7 +1493,6 @@ const chapters = [
       {
         "id": "16.2",
         "title": "KMP 字符串匹配",
-        "priority": 2,
         "problems": [
           {
             "id": "LC 28",
@@ -1585,7 +1521,6 @@ const chapters = [
       {
         "id": "17.1",
         "title": "线段树",
-        "priority": 2,
         "problems": [
           {
             "id": "LC 307",
@@ -1608,7 +1543,6 @@ const chapters = [
       {
         "id": "17.2",
         "title": "树状数组",
-        "priority": 2,
         "problems": [
           {
             "id": "LC 307",

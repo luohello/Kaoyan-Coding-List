@@ -4,7 +4,6 @@ const esc = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>'
 const rich = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const storageKey = "kaoyan-coding-list:v1";
 let mode = 'all', section = -1, done = new Set();
-const labels = ['P0 保底','P1 提分','P2 选做'];
 const tasks = [];
 for (const ch of chapters) {
   for (const g of ch.sections) {
@@ -73,7 +72,6 @@ function chapterPanel(c, visible, pool) {
       if (!entries.length) return '';
       return `<article><div class="topic">
         <h2><span>${g.id}</span> ${esc(g.title)}</h2>
-        <small class="tag p${g.priority}">P${g.priority}</small>
         ${g.id==='0.1'?'<button class="compare" id="compare">&lt;/&gt;　双栏代码对比</button>':''}
       </div><div class="pair">${entries.map(tile).join('')}</div></article>`;
     }).join('')}
@@ -81,13 +79,13 @@ function chapterPanel(c, visible, pool) {
 }
 function render(animate=false) {
   const prev = new Map([...document.querySelectorAll('[data-progress]')].map(el=>[el.dataset.progress,el.style.width]));
-  const pool=tasks.filter(t=>mode==='all'||t.g.priority===Number(mode));
+  const pool=tasks.filter(t=>mode==='all'||t.p.level===mode);
   const q=$('search').value.trim().toLowerCase();
   const visible=pool.filter(t=>(section===-1||t.ch.number===section)&&
     (!q||t.text.includes(q))&&(!$('todo').checked||!done.has(t.key)));
   for(const b of $('filters').children) b.setAttribute('aria-pressed',b.dataset.mode===mode);
   renderNav(pool);
-  $('result').textContent = (mode==='all'?'全部练习':labels[mode])+'  ·  '+visible.length+' 条';
+  $('result').textContent = (mode==='all'?'全部练习':mode)+'  ·  '+visible.length+' 条';
   $('content').innerHTML=chapters.filter(c=>visible.some(t=>t.ch===c)).map(c=>chapterPanel(c,visible,pool)).join('')||
     '<div class="empty">当前筛选下没有练习。<button id="reset">显示全部练习</button></div>';
   if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
