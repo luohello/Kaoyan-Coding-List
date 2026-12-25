@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const rich = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const storageKey = "kaoyan-coding-list:v1";
-const drinkSvg = `<svg class="d-drink" role="img" aria-label="装着冰块的汽水杯" viewBox="0 0 52 50" shape-rendering="crispEdges">
+const drinkSvg = `<svg class="practice-art" aria-hidden="true" viewBox="0 0 52 50" shape-rendering="crispEdges">
 <path fill="#f0e6c4" d="M14 44h25v1h4v2h-5v1H14v-1h-4v-2h4z"/>
 <path fill="#25221b" d="M25 15V6h2V4h2V2h12v6h-9v2h-1v5z"/>
 <path fill="#ee553e" d="M27 13V7h2V5h2V4h8v2h-8v2h-2v5z"/>
@@ -20,6 +20,17 @@ const drinkSvg = `<svg class="d-drink" role="img" aria-label="装着冰块的汽
 <path fill="#efab13" d="M7 5h2v3h3v2H9v3H7v-3H4V8h3zm37 24h2v2h2v2h-2v2h-2v-2h-2v-2h2zM5 25h2v2H5zM45 9h2v2h-2z"/>
 <path fill="#794223" d="M41 36h2v2h-2zM8 31h2v2H8zm11-26h2v2h-2z"/>
 </svg>`;
+
+// 插画只在展开后创建。重复出现的题号按小节分别配图。
+function practiceArt(t) {
+  const id = t.p.id.replaceAll(' ', '');
+  if (id === 'P5706') return drinkSvg;
+  const key = t.g.id + '/' + id;
+  const basic = typeof basicArt === 'undefined' ? null : basicArt[id]?.();
+  const shapes = basic || (typeof topicArt === 'function' && topicArt(key, id));
+  if (!shapes) return '';
+  return `<svg class="practice-art" aria-hidden="true" viewBox="0 0 32 32" shape-rendering="crispEdges">${shapes}</svg>`;
+}
 
 let mode = 'all';
 let section = -1;
@@ -119,10 +130,10 @@ function tile(t) {
   const item = getSolution(key);
   return `<div class="task ${checked ? 'done' : ''}">
     <input type="checkbox" data-key="${esc(key)}" aria-label="完成 ${esc(p.id)} ${esc(p.title)}" ${checked ? 'checked' : ''}>
-    <a target="_blank" rel="noopener" href="${esc(p.url)}">
+    <div class="task-body">
       <div class="meta"><b class="${lc ? 'lc' : 'lg'}">${lc ? '力扣' : '洛谷'}</b>${esc(p.id)}<span class="level l${['简单', '中等', '困难'].indexOf(p.level)}">${esc(p.level)}</span></div>
-      <strong>${esc(p.title)}</strong>
-    </a>
+      <strong><a target="_blank" rel="noopener" href="${esc(p.url)}">${esc(p.title)}</a></strong>
+    </div>
     <div class="actions">
       <button type="button" class="hint" data-hint="${esc(key)}" aria-label="${esc(p.id)} 分层提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/></svg>提示</button>
       ${item ? `<button type="button" class="solution" data-solution="${esc(key)}" aria-label="查看小罗的 ${esc(p.id)} 题解">小罗题解</button>` : ''}
@@ -208,7 +219,7 @@ function openPractice(button) {
       </div>
     </div>
   </div>
-  ${p.id === 'P5706' ? drinkSvg : `<div class="chapterNo" aria-hidden="true">${esc(g.id)}</div>`}`;
+  ${practiceArt(t)}`;
 
   $('promptMe').onclick = () => showHint(t);
   if ($('readMe')) $('readMe').onclick = () => showSolution(t);
@@ -360,7 +371,12 @@ function openTemplates() {
 
 $('content').onclick = e => {
   const b = e.target.closest('button');
-  if (!b) return;
+  if (!b) {
+    if (e.target.closest('a, input') || window.getSelection()?.isCollapsed === false) return;
+    const practice = e.target.closest('.task')?.querySelector('.practice');
+    if (practice) openPractice(practice);
+    return;
+  }
   if (b.dataset.practice) return openPractice(b);
   if (b.id === 'showAll') {
     $('todo').checked = false;

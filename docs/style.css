@@ -587,22 +587,13 @@ main {
   }
 }
 
-.d-drink {
+.practice-art {
+  pointer-events: none;
   width: clamp(118px, 13vw, 166px);
   height: auto;
   margin-right: 4%;
   flex: none;
   stroke: none;
-}
-
-.chapterNo {
-  min-width: clamp(104px, 12vw, 152px);
-  margin-right: 4%;
-  flex: none;
-  font: 600 clamp(30px, 3.3vw, 46px)/1 var(--mono);
-  color: #937424;
-  text-align: center;
-  white-space: nowrap;
 }
 
 /* 筛选工具栏 */
@@ -781,6 +772,7 @@ article {
 }
 
 .task {
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -840,7 +832,7 @@ article {
   transform: translateY(-1px) rotate(-45deg);
 }
 
-.task > a {
+.task-body {
   display: flex;
   align-items: center;
   gap: 20px;
@@ -849,7 +841,7 @@ article {
   overflow-wrap: anywhere;
 }
 
-.task > a strong {
+.task-body strong {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.45;
@@ -857,16 +849,21 @@ article {
   overflow-wrap: anywhere;
 }
 
+.task-body a {
+  text-decoration: underline;
+  text-decoration-color: #9db8ac;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .task > a:hover strong {
+  .task-body a:hover {
     color: var(--ac);
-    text-decoration: underline;
-    text-decoration-color: rgba(18, 97, 73, 0.35);
-    text-underline-offset: 3px;
+    text-decoration-color: currentColor;
   }
 }
 
-.task.done > a strong {
+.task.done .task-body strong {
   color: #53655d;
 }
 
@@ -1310,31 +1307,25 @@ h3 {
     padding: 18px 22px 44px;
   }
 
-  .task > a {
+  .task-body {
     flex-direction: column;
     align-items: flex-start;
     gap: 3px;
   }
 
-  .task > a .meta {
+  .task-body .meta {
     margin-left: 0;
     min-width: 0;
   }
 
-  .d-drink,
-  .chapterNo {
+  .practice-art {
     margin-right: 1%;
   }
 }
 
 @media (max-width: 1100px) and (min-width: 661px) {
-  .d-drink {
+  .practice-art {
     width: 112px;
-  }
-
-  .chapterNo {
-    min-width: 96px;
-    font-size: 32px;
   }
 
   .go {
@@ -1534,22 +1525,12 @@ h3 {
     padding: 15px;
   }
 
-  .d-drink {
+  .practice-art {
     position: absolute;
     top: 40px;
     right: 12px;
     width: 74px;
     margin: 0;
-  }
-
-  .chapterNo {
-    position: absolute;
-    top: 48px;
-    right: 14px;
-    min-width: 0;
-    margin: 0;
-    font-size: 19px;
-    text-align: right;
   }
 
   .kicker,
@@ -1654,11 +1635,11 @@ h3 {
     height: 18px;
   }
 
-  .task > a strong {
+  .task-body strong {
     font-size: 14px;
   }
 
-  .task > a .meta {
+  .task-body .meta {
     gap: 5px;
     font-size: 11px;
   }
@@ -1731,13 +1712,9 @@ h3 {
     font-size: 10.5px;
   }
 
-  .d-drink {
+  .practice-art {
     top: 40px;
     width: 62px;
-  }
-
-  .chapterNo {
-    font-size: 17px;
   }
 
   .kicker,
