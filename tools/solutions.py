@@ -112,15 +112,25 @@ def import_files(root, entries):
     return skipped
 
 
+def split_analysis(note):
+    # Keep the attribution in the original heading, without counting it as an author's note.
+    heading = re.search(r"^#{1,6}[ \t]+复杂度(?:分析)?(?:[（(].*?[）)])?[ \t]*$", note, re.M)
+    if not heading:
+        return note, ""
+    later = re.search(r"^#{1,2} ", note[heading.end():], re.M)
+    end = heading.end() + later.start() if later else len(note)
+    return (note[:heading.start()] + note[end:]).strip(), note[heading.start():end].strip()
+
+
 def read_solution(archive, files):
-    result = {"note": "", "code": [], "files": files}
+    result = {"note": "", "complexity": "", "code": [], "files": files}
     for path in files:
         text = decode((archive / path).read_bytes()).replace("\r\n", "\n")
         if path.endswith(".md"):
             note, blocks = parse_note(text)
-            result["note"] = note
+            result["note"], result["complexity"] = split_analysis(note)
             result["code"].extend(dict(block, path=path) for block in blocks)
-        else:
+        elif text.strip():
             result["code"].append({"lang": Path(path).suffix[1:], "text": text.rstrip("\n"), "path": path})
     return result
 
@@ -156,22 +166,25 @@ def build_indexes(root, chapters, entries):
         count = sum(entries[key][0] == n for key in paths)
         lines.append(f"| 第 {n} 章　{c['title']} | {count} / {counts[n]} |")
     if paths:
-        lines.extend(["", "## 题解", "", "| 小节 | 原题 | 我的思路 | 代码 |", "| --- | --- | --- | --- |"])
+        lines.extend(["", "## 题解", "", "| 小节 | 原题 | 我的思路 | 复杂度 | 代码 |", "| --- | --- | --- | --- | --- |"])
         for key, (_, section, p) in entries.items():
             if key not in paths:
                 continue
             item = solutions[key]
-            note = "—"
+            note = analysis = "暂无"
             links = []
             for path in paths[key]:
                 if path.endswith(".md"):
                     if item["note"]:
                         note = f"[看思路]({path})"
+                    if item["complexity"]:
+                        label = "AI 分析" if "AI" in item["complexity"].splitlines()[0] else "看分析"
+                        analysis = f"[{label}]({path})"
                     if any(block["path"] == path for block in item["code"]):
                         links.append(f"[文中代码]({path})")
-                else:
+                elif any(block["path"] == path for block in item["code"]):
                     links.append(f"[{Path(path).name}]({path})")
-            lines.append(f"| {section} | [{p['id']} {p['title']}]({p['url']}) | {note} | {' · '.join(links) or '—'} |")
+            lines.append(f"| {section} | [{p['id']} {p['title']}]({p['url']}) | {note} | {analysis} | {' · '.join(links) or '暂无'} |")
     else:
         lines.extend(["", "第一篇题解整理好后，原题、思路和代码会列在这里。"])
     script = "const solutionFiles = " + json.dumps(solutions, ensure_ascii=False, indent=2) + ";\n"

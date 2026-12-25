@@ -50,7 +50,6 @@ function tile(t) {
   const {lc,p,key} = t;
   const checked = done.has(key);
   const item = typeof solutionFiles === 'undefined' ? null : solutionFiles[key];
-  const label = item?.note ? (item.code.length ? '题解' : '思路') : '代码';
   return `<div class="task ${checked?'done':''}">
     <input type="checkbox" data-key="${key}" aria-label="完成 ${p.id} ${esc(p.title)}" ${checked?'checked':''}>
     <a target="_blank" rel="noopener" href="${p.url}">
@@ -59,7 +58,7 @@ function tile(t) {
     </a>
     <div class="actions">
       <button class="hint" data-hint="${key}" aria-label="${p.id} 分层提示"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/></svg>提示</button>
-      ${item ? `<button class="solution" data-solution="${key}" aria-label="查看小罗的 ${p.id} ${label}">${label}</button>` : ''}
+      ${item ? `<button class="solution" data-solution="${key}" aria-label="查看小罗的 ${p.id} 题解">题解</button>` : ''}
     </div>
   </div>`;
 }
@@ -135,22 +134,33 @@ function snippet(code,cpp=true){
     (part,comment,word)=>`<span class="${comment?'comment':word?'keyword':'fn'}">${part}</span>`);
   return '<pre><code>'+code.split('\n').map((line,i)=>`<span class="line"><i>${i+1}</i>${cpp?highlight(line):esc(line)}</span>`).join('\n')+'</code></pre>';
 }
-function showSolution(t) {
-  const item=solutionFiles[t.key];
-  // Markdown 原文保留在 GitHub，网页只渲染标题、段落和行内代码。
-  const note=item.note.split(/\n{2,}|\n(?=#{1,6} )/).filter(Boolean).map(block=>{
+const unavailable='<p class="unavailable">暂无</p>';
+function solutionSection(title,markdown='') {
+  const text=markdown.trim();
+  const heading=text.match(/^#{1,6}\s+([^\n]+)\n?/);
+  const hasTitle=heading && heading[1].startsWith(title);
+  const body=hasTitle ? text.slice(heading[0].length).trim() : text;
+  const name=hasTitle && body ? heading[1] : title;
+  const content=body.split(/\n{2,}|\n(?=#{1,6} )/).filter(Boolean).map(block=>{
     const heading=block.match(/^#{1,6} +([^\n]+)\n?/);
     const body=heading ? block.slice(heading[0].length) : block;
     return (heading ? '<h3>'+rich(heading[1])+'</h3>' : '')+(body ? '<p>'+rich(body)+'</p>' : '');
   }).join('');
-  const code=item.code.map(({lang,text})=>{
+  return '<h3>'+rich(name)+'</h3>'+(content||unavailable);
+}
+function showSolution(t) {
+  const item=solutionFiles[t.key];
+  const note=solutionSection('我的思路',item.note);
+  const analysis=solutionSection('复杂度',item.complexity);
+  const code=item.code.filter(block=>block.text.trim()).map(({lang,text})=>{
     const name=lang ? ' · '+esc(lang) : '';
     return `<details><summary>展开代码${name}</summary>${snippet(text,/^(c|cpp|cc|cxx|c\+\+)$/i.test(lang))}</details>`;
   }).join('');
   const files=item.files.map(path=>
     `<a target="_blank" rel="noopener" href="https://github.com/luohello/Kaoyan-Coding-List/blob/main/solutions/${path}">${esc(path.split('/').pop())}</a>`
   ).join(' · ');
-  show(t.p.id+' · '+t.p.title, note+code+'<div class="sources">GitHub 原文　'+files+'</div>', 'answer');
+  show(t.p.id+' · '+t.p.title, note+analysis+'<h3>代码</h3>'+(code||unavailable)+
+    (files?'<div class="sources">GitHub 原文　'+files+'</div>':''), 'answer');
 }
 function compare() {
   const sides=comparison.map((code,i)=>`<div class="side">
