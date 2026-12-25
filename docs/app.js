@@ -14,10 +14,33 @@ for (const ch of chapters) {
     }
   }
 }
-const completed = list => list.filter(t => done.has(t.key)).length;
+// 进度始终基于整份题单。同一小节中任意一道题完成，知识点就计一次。
+const metrics = [
+  ['total', '总进度', tasks],
+  ['leetcode', '力扣', tasks.filter(t=>t.lc)],
+  ['luogu', '洛谷', tasks.filter(t=>!t.lc)],
+  ['topics', '知识点', tasks]
+].map(([id,label,list])=>{
+  const count = rows => id==='topics' ? new Set(rows.map(t=>t.g.id)).size : rows.length;
+  return {id,label,list,count,total:count(list)};
+});
+$('stats').innerHTML=metrics.map(({id,label})=>`
+  <div class="metric" id="${id}">
+    <div class="values"><span>${label}</span><span class="fraction"></span><b></b></div>
+    <div class="track" aria-hidden="true"><i></i></div>
+  </div>`).join('');
+function renderProgress(){
+  for(const {id,list,count,total} of metrics){
+    const n=count(list.filter(t=>done.has(t.key)));
+    const percent=total ? 100*n/total : 0;
+    const row=$(id);
+    row.querySelector('.fraction').textContent=n+' / '+total+(id==='total'?' 题':'');
+    row.querySelector('b').textContent=Math.round(percent*10)/10+'%';
+    row.querySelector('i').style.width=percent+'%';
+  }
+}
 function storageWarning(){
-  $('storage').textContent = '浏览器未允许保存进度';
-  $('summary').textContent = '进度仅本次有效';
+  $('storage').textContent = '浏览器无法保存进度，本次打卡仅在当前页有效。';
 }
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -34,18 +57,11 @@ function setChapter(index) {
   render();
   window.scrollTo(0,0);
 }
-function renderNav(pool) {
-  const n = completed(tasks);
-  $('counter').textContent = n+' / '+tasks.length;
-  $('overall').style.width = (100*n/tasks.length)+'%';
-  if (!$('summary').textContent.includes('有效')) $('summary').textContent = '已完成 '+n+' / '+tasks.length;
-  $('nav').innerHTML = [{number:-1,title:'全部章节'},...chapters].map(c=>{
-    const sub = c.number===-1 ? pool : pool.filter(t=>t.ch===c);
-    return `<button data-ch="${c.number}" aria-pressed="${section===c.number}">
-      <span class="num">${c.number<0?'☷':String(c.number).padStart(2,'0')}</span>
-      <span>${c.title}</span><small>${completed(sub)}/${sub.length}</small></button>`;
-  }).join('');
-}
+$('nav').innerHTML = [{number:-1,title:'全部章节'},...chapters].map(c=>`
+  <button data-ch="${c.number}">
+    <span class="num">${c.number<0?'☷':String(c.number).padStart(2,'0')}</span>
+    <span>${c.title}</span>
+  </button>`).join('');
 function tile(t) {
   const {lc,p,key} = t;
   const checked = done.has(key);
@@ -62,14 +78,10 @@ function tile(t) {
     </div>
   </div>`;
 }
-function chapterPanel(c, visible, pool) {
-  const list=pool.filter(t=>t.ch===c);
-  const n=completed(list);
+function chapterPanel(c, visible) {
   return `<section>
     <div class="chapter">
-      <div><small>第 ${c.number} 章</small><h1>${c.title}</h1></div>
-      <div class="progress"><div>本章进度 <b><em>${n}</em> / ${list.length}</b></div>
-      <div class="track"><i data-progress="${c.number}" style="width:${100*n/list.length}%"></i></div></div>
+      <small>第 ${c.number} 章</small><h1>${c.title}</h1>
     </div>
     ${c.sections.map(g=>{
       const entries=visible.filter(t=>t.g===g);
@@ -81,23 +93,16 @@ function chapterPanel(c, visible, pool) {
     }).join('')}
   </section>`;
 }
-function render(animate=false) {
-  const prev = new Map([...document.querySelectorAll('[data-progress]')].map(el=>[el.dataset.progress,el.style.width]));
+function render() {
   const pool=tasks.filter(t=>mode==='all'||t.p.level===mode);
   const q=$('search').value.trim().toLowerCase();
   const visible=pool.filter(t=>(section===-1||t.ch.number===section)&&
     (!q||t.text.includes(q))&&(!$('todo').checked||!done.has(t.key)));
   for(const b of $('filters').children) b.setAttribute('aria-pressed',b.dataset.mode===mode);
-  renderNav(pool);
+  for(const b of $('nav').children) b.setAttribute('aria-pressed',Number(b.dataset.ch)===section);
   $('result').textContent = (mode==='all'?'全部练习':mode)+'  ·  '+visible.length+' 条';
-  $('content').innerHTML=chapters.filter(c=>visible.some(t=>t.ch===c)).map(c=>chapterPanel(c,visible,pool)).join('')||
+  $('content').innerHTML=chapters.filter(c=>visible.some(t=>t.ch===c)).map(c=>chapterPanel(c,visible)).join('')||
     '<div class="empty">当前筛选下没有练习。<button id="reset">显示全部练习</button></div>';
-  if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for(const el of document.querySelectorAll('[data-progress]')){
-      const width=prev.get(el.dataset.progress);
-      if(width && width!==el.style.width) el.animate([{width},{width:el.style.width}],{duration:520,easing:'ease-out'});
-    }
-  }
 }
 $('filters').onclick = e=>{
   const btn=e.target.closest('button');
@@ -117,10 +122,9 @@ $('content').onchange = e=>{
   if(!k) return;
   if(e.target.checked) done.add(k); else done.delete(k);
   try {localStorage.setItem(storageKey,JSON.stringify([...done]));} catch {storageWarning();}
-  render(true);
-  for (const box of document.querySelectorAll('[data-key]')) {
-    if(box.dataset.key===k) box.focus({preventScroll:true});
-  }
+  renderProgress();
+  if($('todo').checked) render();
+  else e.target.closest('.task').classList.toggle('done',e.target.checked);
 };
 function show(title,html,kind) {
   $('modal').className=kind;
@@ -193,4 +197,5 @@ $('modal').onclick=e=>{
   const box=$('modal').getBoundingClientRect();
   if(e.target===$('modal') && (e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)) $('modal').close();
 };
+renderProgress();
 render();

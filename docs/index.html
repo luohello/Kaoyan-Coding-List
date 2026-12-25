@@ -19,11 +19,15 @@
 </header>
 <div class="layout">
   <aside>
-    <div class="total"><div>总进度 <b id="counter"></b></div><div class="track"><i id="overall"></i></div><small id="storage">进度自动保存在本浏览器</small></div>
+    <div class="overview" role="region" aria-label="打卡总进度">
+      <div id="stats" aria-live="polite" aria-atomic="true"></div>
+      <small>每小节做完一题，知识点计一次。</small>
+      <small id="storage" role="alert"></small>
+    </div>
     <nav id="nav" aria-label="按章节筛选"></nav>
   </aside>
   <main>
-    <div id="mobile"><select id="jump" aria-label="跳转到章节"></select><small id="summary"></small></div>
+    <div id="mobile"><select id="jump" aria-label="跳转到章节"></select></div>
     <div class="toolbar">
       <div id="filters" role="group" aria-label="题目难度">
         <button data-mode="all">全部难度</button><button data-mode="简单">简单</button><button data-mode="中等">中等</button><button data-mode="困难">困难</button>
