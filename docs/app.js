@@ -373,6 +373,7 @@ $('content').onclick = e => {
   const b = e.target.closest('button');
   if (!b) {
     if (e.target.closest('a, input') || window.getSelection()?.isCollapsed === false) return;
+    if (e.target.closest('#focus')) return closePractice();
     const practice = e.target.closest('.task')?.querySelector('.practice');
     if (practice) openPractice(practice);
     return;

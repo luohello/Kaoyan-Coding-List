@@ -441,6 +441,7 @@ main {
 
 /* 浅奶黄当前练习卡 */
 #focus {
+  cursor: pointer;
   position: relative;
   scroll-margin-block: 12px;
   display: flex;
