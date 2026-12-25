@@ -49,12 +49,8 @@ function renderNav(pool) {
 function tile(t) {
   const {lc,p,key} = t;
   const checked = done.has(key);
-  const files = typeof solutionFiles === 'undefined' ? [] : (solutionFiles[key] || []);
-  const links = files.map(path => {
-    const ext = path.split('.').pop();
-    const label = files.length === 1 ? '代码' : ext;
-    return `<a class="solution" href="https://github.com/luohello/Kaoyan-Coding-List/blob/main/solutions/${path}" target="_blank" rel="noopener" aria-label="查看小罗的 ${p.id} 代码（${ext}）">${label}</a>`;
-  }).join('');
+  const item = typeof solutionFiles === 'undefined' ? null : solutionFiles[key];
+  const label = item?.note ? (item.code.length ? '题解' : '思路') : '代码';
   return `<div class="task ${checked?'done':''}">
     <input type="checkbox" data-key="${key}" aria-label="完成 ${p.id} ${esc(p.title)}" ${checked?'checked':''}>
     <a target="_blank" rel="noopener" href="${p.url}">
@@ -63,7 +59,7 @@ function tile(t) {
     </a>
     <div class="actions">
       <button class="hint" data-hint="${key}" aria-label="${p.id} 分层提示"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/></svg>提示</button>
-      ${links}
+      ${item ? `<button class="solution" data-solution="${key}" aria-label="查看小罗的 ${p.id} ${label}">${label}</button>` : ''}
     </div>
   </div>`;
 }
@@ -134,10 +130,27 @@ function show(title,html,kind) {
   $('modal').showModal();
   $('modal').scrollTop=0;
 }
-function snippet(code){
+function snippet(code,cpp=true){
   const highlight=line=>esc(line).replace(/(\/\/.*)|\b(int|public|class|return|using|namespace|double|while|if|false|nullptr)\b|\b(cout|cin|sum|main|getline|string|Solution)\b/g,
     (part,comment,word)=>`<span class="${comment?'comment':word?'keyword':'fn'}">${part}</span>`);
-  return '<pre><code>'+code.split('\n').map((line,i)=>`<span class="line"><i>${i+1}</i>${highlight(line)}</span>`).join('\n')+'</code></pre>';
+  return '<pre><code>'+code.split('\n').map((line,i)=>`<span class="line"><i>${i+1}</i>${cpp?highlight(line):esc(line)}</span>`).join('\n')+'</code></pre>';
+}
+function showSolution(t) {
+  const item=solutionFiles[t.key];
+  // Markdown 原文保留在 GitHub，网页只渲染标题、段落和行内代码。
+  const note=item.note.split(/\n{2,}|\n(?=#{1,6} )/).filter(Boolean).map(block=>{
+    const heading=block.match(/^#{1,6} +([^\n]+)\n?/);
+    const body=heading ? block.slice(heading[0].length) : block;
+    return (heading ? '<h3>'+rich(heading[1])+'</h3>' : '')+(body ? '<p>'+rich(body)+'</p>' : '');
+  }).join('');
+  const code=item.code.map(({lang,text})=>{
+    const name=lang ? ' · '+esc(lang) : '';
+    return `<details><summary>展开代码${name}</summary>${snippet(text,/^(c|cpp|cc|cxx|c\+\+)$/i.test(lang))}</details>`;
+  }).join('');
+  const files=item.files.map(path=>
+    `<a target="_blank" rel="noopener" href="https://github.com/luohello/Kaoyan-Coding-List/blob/main/solutions/${path}">${esc(path.split('/').pop())}</a>`
+  ).join(' · ');
+  show(t.p.id+' · '+t.p.title, note+code+'<div class="sources">GitHub 原文　'+files+'</div>', 'answer');
 }
 function compare() {
   const sides=comparison.map((code,i)=>`<div class="side">
@@ -151,6 +164,7 @@ $('content').onclick = e=>{
   if(!b) return;
   if(b.id==='reset'){mode='all';$('todo').checked=false;setChapter(-1);return;}
   if(b.id==='compare'){compare();return;}
+  if(b.dataset.solution){showSolution(tasks.find(t=>t.key===b.dataset.solution));return;}
   const t=tasks.find(x=>x.key===b.dataset.hint);
   if(t)show(t.p.id+' · '+t.p.title,`<h3>提示一　从这里入手</h3><p>${rich(t.p.focus)}</p>
     <details><summary>提示二　展开解题思路</summary><p>${rich(t.lc?t.g.lcHint:t.g.lgHint)}</p></details>`,'hints');
