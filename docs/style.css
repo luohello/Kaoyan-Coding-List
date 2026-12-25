@@ -1260,6 +1260,40 @@ h3 {
   color: var(--ink-soft);
 }
 
+.answer #choices button {
+  flex: 1 0 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.answer #choices [aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+}
+
+.answer .katex {
+  white-space: normal;
+  overflow-wrap: normal;
+  font-size: 1.1em;
+}
+
+.answer .katex-display {
+  margin: 0;
+  padding: 0.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.answer .katex-display > .katex {
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+.answer h3 + p {
+  margin-top: 6px;
+}
+
 .answer :is(h3, p, pre) + p,
 .answer pre {
   margin-top: 10px;

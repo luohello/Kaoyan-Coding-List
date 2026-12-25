@@ -68,5 +68,39 @@ const solutionFiles = {
     "files": [
       "01/1.1-LC2094.md"
     ]
+  },
+  "1.1/P1618": {
+    "methods": [
+      {
+        "note": "## 我的思路\n\n这道题我提供两个思路。第一种要用到最大公约数，还没学过的同学可以先看解法 2。\n\n三个数都要枚举吗？已知比例 $A:B:C$，只要定下第一个数 $i$，后面的 $j$ 和 $k$ 也就跟着定下来了。用 $1$ 到 $9$ 里互不重复的数字拼三位数，最小是 $123$，最大是 $987$。我们就从小到大枚举 $i$，找到答案直接输出，连排序都省了。\n\n### 为什么要先约分？\n\n比如给你 $5:10:15$。要是上来就要求 $i$ 能被 $5$ 整除，$192$ 就被跳过了。可 $192:384:576$ 明明就是 $1:2:3$，九个数字也刚好各用了一次。\n\n先把三个数的最大公约数除掉。代码里的 `cal_gcd` 一次算两个数，所以这里要算两次。\n\n$$\nd=\\gcd(A,\\gcd(B,C))\n$$\n\n$$\na=\\frac{A}{d},\\quad b=\\frac{B}{d},\\quad c=\\frac{C}{d}\n$$\n\n此时 $\\gcd(a,b,c)=1$。假如放大的倍数是一个最简分数 $\\frac{p}{q}$，要让三个乘积都是整数，分母 $q$ 就得同时整除 $a,b,c$。它们的最大公约数是 $1$，所以 $q$ 只能是 $1$。也就是说，约分后的比例只需要考虑整数倍。\n\n这就解释了代码里为什么可以先判断 `i % a == 0`。能整除时，算出倍数 $t$，另外两个数也就有了。\n\n$$\nt=\\frac{i}{a},\\qquad j=tb,\\qquad k=tc\n$$\n\n### 最后交给 `isok`\n\n把三个数逐位拆开，共用一个计数数组。碰到重复数字直接返回 `false`，最后再看看有没有 $0$。\n\n题目保证 $A<B<C$，所以 $i<j<k$。第一个数已经是三位数，后两个至少也是三位数。要是有一个到了四位，三个数加起来至少有十位，只有九个非零数字可用，肯定过不了检查。\n\n还有两个细节。$A$ 可能是 $0$，本人在这里翻车了！！！三个三位数都得是正数，遇到这种情况直接输出 `No!!!`。无解时的 `No!!!` 建议从题面复制，三个感叹号别打少了 hhh",
+        "complexity": "## 复杂度（由 AI 根据代码分析）\n\n时间复杂度为 $O(\\log M+N)$。令 $M=C$，两次辗转相除共需 $O(\\log M)$ 时间。枚举的候选数有 $N=987-123+1=865$ 个。十进制只有十种数字，`isok` 最迟读到第十一位就会发现重复，所以每次检查只需常数时间。本题中 $M\\le 999$，枚举范围也固定，总时间可以写成 $O(1)$。\n\n额外空间复杂度为 $O(1)$。求最大公约数用的是循环，计数数组的长度固定为 $11$，答案直接输出。",
+        "code": [
+          {
+            "lang": "cpp",
+            "text": "#include<bits/stdc++.h>\n#define maxn 100500\n#define INF 0x3f3f3f3f\n#define ll long long\nusing namespace std;\nint a,b,c;\nint cal_gcd(int x,int y){//求两个数的最大公约数，之后会有专门的专题进行练习\n    while(y){\n        int tem=x;\n        x=y;\n        y=(tem%y);\n    }\n    return x;\n}\nbool isok(int x,int y,int z){\n    vector<int>cnt(11,0);\n    while(x){\n        if(cnt[x%10]==1)return false;//已经有数被占用了，以下同理\n        cnt[x%10]++;\n        x/=10;\n    }\n    while(y){\n        if(cnt[y%10]==1)return false;\n        cnt[y%10]++;\n        y/=10;\n    }\n    while(z){\n        if(cnt[z%10]==1)return false;\n        cnt[z%10]++;\n        z/=10;\n    }\n    if(cnt[0])return false;\n    return true;\n}\nint main(){\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin>>a>>b>>c;\n\n    if(a==0||b==0||c==0){\n        cout<<\"No!!!\";\n        return 0;\n    }\n\n    int d=cal_gcd(a,cal_gcd(b,c));\n    a/=d,b/=d,c/=d;//化简\n    int flag=0;\n    for(int i=123;i<=987;i++){//排除一些无用的数\n        if(i%a==0){\n            int j=(i/a)*b;\n            int k=(i/a)*c;\n            //isok函数，要有函数意识，尤其是面对模拟题或者稍微复杂一些的讨论题\n            if(isok(i,j,k))cout<<i<<\" \"<<j<<\" \"<<k<<endl,flag=1;//得到答案直接输出，因为已经是按照第一个数字升序输出了\n        }\n    }\n    if(!flag)cout<<\"No!!!\";\n}",
+            "path": "01/1.1-P1618_s1.md"
+          }
+        ],
+        "files": [
+          "01/1.1-P1618_s1.md"
+        ],
+        "title": "先约分，再枚举"
+      },
+      {
+        "note": "## 我的思路\n\n不用最大公约数的版本，只需要做一点代数变换。\n\n还是从 $123$ 枚举到 $987$，先定下第一个三位数 $i$。题目要求 $i:j:k=A:B:C$。如果 $A=0$，三个正数不可能满足这个比例，直接输出 `No!!!`。接下来就可以放心用 $A$ 做除数了。\n\n### 怎么把比例写成代码？\n\n分别拿后两个数跟第一个数比。\n\n$$\n\\frac{j}{i}=\\frac{B}{A},\\qquad \\frac{k}{i}=\\frac{C}{A}\n$$\n\n交叉相乘，得到 $Aj=iB$ 和 $Ak=iC$。两边再除以 $A$，就能把 $j$ 和 $k$ 单独写出来。\n\n$$\nj=\\frac{iB}{A},\\qquad k=\\frac{iC}{A}\n$$\n\n我们要的是整数，所以先用 `%` 看看两个分子能不能都被 $A$ 整除。对应到代码里，就是 `(i*b)%a == 0 && (i*c)%a == 0`。\n\n### 为什么得先乘再除？\n\n拿 $5:10:15$ 和 $i=192$ 试一下。如果先算 `192 / 5`，C++ 整数除法只会留下 $38$，再乘 $10$ 就成了 $380$。换个顺序算算看。\n\n$$\nj=\\frac{192\\times10}{5}=384\n$$\n\n$$\nk=\\frac{192\\times15}{5}=576\n$$\n\n所以，不用要求 $i$ 本身能被 $A$ 整除，乘完以后能除尽就行了。这里 $i\\le 987$ 且 $C\\le 999$，两个乘积都能用 32 位 `int` 存下。\n\n能除尽只说明比例对了。比如比例是 $1:2:3$，取 $i=123$，算出 $123$、$246$ 和 $369$，数字 $2$ 就用重了。\n\n最后还得用 `isok` 一起检查三个数。因为 $i<j<k$ 且 $i$ 已经有三位，三个数加起来至少有九位。只要没有 $0$ 和重复数字，就只能恰好用完 $1$ 到 $9$。按 $i$ 从小到大输出即可。如果一组都没找到，记得输出 `No!!!`。",
+        "complexity": "## 复杂度（由 AI 根据代码分析）\n\n时间复杂度为 $O(N)$，其中 $N=987-123+1=865$。每轮只做常数次整数运算，十进制只有十种数字，`isok` 最多读到第十一位就会发现重复或已检查完毕。枚举范围固定，所以本题的总时间也可以写成 $O(1)$。\n\n额外空间复杂度为 $O(1)$。计数数组的长度固定为 $11$，不需要保存所有答案。",
+        "code": [
+          {
+            "lang": "cpp",
+            "text": "#include<bits/stdc++.h>\n#define maxn 100500\n#define INF 0x3f3f3f3f\n#define ll long long\nusing namespace std;\nint a,b,c;\nbool isok(int x,int y,int z){\n    vector<int>cnt(11,0);\n    while(x){\n        if(cnt[x%10]==1)return false;//已经有数被占用了，以下同理\n        cnt[x%10]++;\n        x/=10;\n    }\n    while(y){\n        if(cnt[y%10]==1)return false;\n        cnt[y%10]++;\n        y/=10;\n    }\n    while(z){\n        if(cnt[z%10]==1)return false;\n        cnt[z%10]++;\n        z/=10;\n    }\n    if(cnt[0])return false;\n    return true;\n}\nint main(){\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    cin>>a>>b>>c;\n\n    if(a==0||b==0||c==0){\n        cout<<\"No!!!\";\n        return 0;\n    }\n    int flag=0;\n    for(int i=123;i<=987;i++){//排除一些无用的数\n        int j,k;\n        if((i*b)%a==0&&(i*c)%a==0){//简单的比例运算\n            j=(i*b)/a;\n            k=(i*c)/a;\n            if(isok(i,j,k))cout<<i<<\" \"<<j<<\" \"<<k<<endl,flag=1;\n        }\n    }\n    if(!flag)cout<<\"No!!!\";\n}",
+            "path": "01/1.1-P1618_s2.md"
+          }
+        ],
+        "files": [
+          "01/1.1-P1618_s2.md"
+        ],
+        "title": "交叉相乘，判断整除"
+      }
+    ]
   }
 };

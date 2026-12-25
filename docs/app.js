@@ -323,9 +323,7 @@ function showHint(t) {
   );
 }
 
-function showSolution(t) {
-  const item = getSolution(t.key);
-  if (!item) return;
+function solutionBody(item) {
   const note = solutionSection('我的思路', item.note);
   const analysis = solutionSection('复杂度', item.complexity);
   const code = (item.code || []).filter(block => block.text && block.text.trim()).map(({ lang, text }) => {
@@ -335,12 +333,45 @@ function showSolution(t) {
   const files = (item.files || []).map(path =>
     `<a target="_blank" rel="noopener" href="https://github.com/luohello/Kaoyan-Coding-List/blob/main/solutions/${encodeURI(path)}">${esc(path.split('/').pop())}</a>`
   ).join(' · ');
-  show(
-    t.p.id + ' · ' + t.p.title,
-    note + analysis + '<h3>代码</h3>' + (code || unavailable) +
-    (files ? '<div class="sources">GitHub 原文　' + files + '</div>' : ''),
-    'answer'
-  );
+  return note + analysis + '<h3>代码</h3>' + (code || unavailable) +
+    (files ? '<div class="sources">GitHub 原文　' + files + '</div>' : '');
+}
+
+function showSolution(t) {
+  const item = getSolution(t.key);
+  if (!item) return;
+  const methods = item.methods || [item];
+  const buttons = methods.map((m, i) =>
+    `<button type="button" data-method="${i}" aria-pressed="${i === 0}">解法 ${i + 1}${m.title ? ' · ' + esc(m.title) : ''}</button>`
+  ).join('');
+  const choices = methods.length > 1
+    ? `<div id="choices" role="group" aria-label="切换解法">${buttons}</div>` : '';
+  show(t.p.id + ' · ' + t.p.title, choices + '<div id="methodBody"></div>', 'answer');
+
+  function selectMethod(index) {
+    const body = $('methodBody');
+    body.innerHTML = solutionBody(methods[index]);
+    if (window.renderMathInElement && window.katex) {
+      renderMathInElement(body, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        trust: false
+      });
+    }
+    $('modal').scrollTop = 0;
+  }
+  if (choices) $('choices').onclick = e => {
+    const btn = e.target.closest('button');
+    if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
+    for (const b of $('choices').children) b.setAttribute('aria-pressed', b === btn);
+    selectMethod(Number(btn.dataset.method));
+  };
+  selectMethod(0);
 }
 
 function compare() {

@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NAME = re.compile(
     r"(?:(?P<section>\d+(?:\.\d+)+)-)?(?P<id>(?:LC|P|B|T|U)\s*\d+)"
-    r"\.(?P<ext>md|cpp|cc|cxx|c|py|java|go|rs|js|ts|cs|kt)",
+    r"(?:_s(?P<method>[1-9]\d*))?\.(?P<ext>md|cpp|cc|cxx|c|py|java|go|rs|js|ts|cs|kt)",
     re.IGNORECASE | re.ASCII,
 )
 
@@ -83,7 +83,8 @@ def import_files(root, entries):
             skipped.append((source, f"请指定小节 {choices}" if choices else "题单中没有这个题号"))
             continue
         number, section = options[0]
-        target = root / "solutions" / f"{number:02}" / f"{section}-{pid}.{match['ext'].lower()}"
+        suffix = f"_s{match['method']}" if match["method"] else ""
+        target = root / "solutions" / f"{number:02}" / f"{section}-{pid}{suffix}.{match['ext'].lower()}"
         data = source.read_bytes()
         if not data.removeprefix(b"\xef\xbb\xbf").strip() or b"\x00" in data:
             skipped.append((source, "空文件或非文本文件"))
@@ -127,6 +128,10 @@ def read_solution(archive, files):
     for path in files:
         text = decode((archive / path).read_bytes()).replace("\r\n", "\n")
         if path.endswith(".md"):
+            title = re.match(r"^# +(.+)\n(?=\s*## )", text)
+            if title:
+                result["title"] = title[1].strip()
+                text = text[title.end():]
             note, blocks = parse_note(text)
             result["note"], result["complexity"] = split_analysis(note)
             result["code"].extend(dict(block, path=path) for block in blocks)
@@ -138,7 +143,7 @@ def read_solution(archive, files):
 def build_indexes(root, chapters, entries):
     archive = root / "solutions"
     archive.mkdir(exist_ok=True)
-    paths = defaultdict(list)
+    paths = defaultdict(lambda: defaultdict(list))
     counts = defaultdict(int)
     bases = {}
     for key, (number, section, p) in entries.items():
@@ -147,17 +152,21 @@ def build_indexes(root, chapters, entries):
         counts[number] += 1
     for file in sorted(archive.glob("*/*")):
         path = file.relative_to(archive)
-        key = bases.get(path.with_suffix("").as_posix())
-        if (key and NAME.fullmatch(file.name) and file.is_file()
+        match = NAME.fullmatch(file.name)
+        if not match:
+            continue
+        key = bases.get(f"{path.parent.as_posix()}/{match['section']}-{match['id']}")
+        if (key and file.is_file()
                 and not file.is_symlink() and not file.parent.is_symlink()):
-            paths[key].append(path.as_posix())
+            paths[key][int(match["method"] or 0)].append(path.as_posix())
 
-    solutions = {k: read_solution(archive, files) for k, files in paths.items()}
-    complete = sum(bool(s["note"] and s["code"]) for s in solutions.values())
+    methods = {key: [read_solution(archive, files) for _, files in sorted(groups.items())]
+               for key, groups in paths.items()}
+    complete = sum(any(s["note"] and s["code"] for s in group) for group in methods.values())
     lines = [
         "# 我的做题思路和代码", "",
         f"已整理 **{len(paths)} / {len(entries)}** 条练习，其中 **{complete}** 条同时有思路和代码。"
-        "同一道题在不同小节用不同解法，分开记录。同一小节补充思路或多写一种语言，只算一次。", "",
+        "同一道题在不同小节分开记录。同一小节内的多种解法或语言只算一次。", "",
         "[回到在线题单](https://luohello.github.io/Kaoyan-Coding-List/) · [题解投递区](../inbox/)", "",
         "| 章节 | 已整理 / 练习数 |", "| --- | ---: |",
     ]
@@ -168,25 +177,24 @@ def build_indexes(root, chapters, entries):
     if paths:
         lines.extend(["", "## 题解", "", "| 小节 | 原题 | 我的思路 | 复杂度 | 代码 |", "| --- | --- | --- | --- | --- |"])
         for key, (_, section, p) in entries.items():
-            if key not in paths:
-                continue
-            item = solutions[key]
-            note = analysis = "暂无"
-            links = []
-            for path in paths[key]:
-                if path.endswith(".md"):
-                    if item["note"]:
-                        note = f"[看思路]({path})"
-                    if item["complexity"]:
-                        label = "AI 分析" if "AI" in item["complexity"].splitlines()[0] else "看分析"
-                        analysis = f"[{label}]({path})"
+            group = methods.get(key, [])
+            for i, item in enumerate(group, 1):
+                md = next((f for f in item["files"] if f.endswith(".md")), None)
+                label = "AI 分析" if item["complexity"] and "AI" in item["complexity"].splitlines()[0] else "看分析"
+                analysis = f"[{label}]({md})" if item["complexity"] else "暂无"
+                title = item.get("title", "看思路").replace("|", r"\|")
+                note = f"[{title}]({md})" if item["note"] else "暂无"
+                links = []
+                for path in item["files"]:
                     if any(block["path"] == path for block in item["code"]):
-                        links.append(f"[文中代码]({path})")
-                elif any(block["path"] == path for block in item["code"]):
-                    links.append(f"[{Path(path).name}]({path})")
-            lines.append(f"| {section} | [{p['id']} {p['title']}]({p['url']}) | {note} | {analysis} | {' · '.join(links) or '暂无'} |")
+                        name = "文中代码" if path == md else Path(path).name
+                        links.append(f"[{name}]({path})")
+                method = f" · 解法 {i}" if len(group) > 1 else ""
+                lines.append(f"| {section} | [{p['id']} {p['title']}]({p['url']}){method} | {note} | {analysis} | {' · '.join(links) or '暂无'} |")
     else:
         lines.extend(["", "第一篇题解整理好后，原题、思路和代码会列在这里。"])
+    solutions = {key: group[0] if len(group) == 1 else {"methods": group}
+                 for key, group in methods.items()}
     script = "const solutionFiles = " + json.dumps(solutions, ensure_ascii=False, indent=2) + ";\n"
     (archive / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (root / "docs/solutions.js").write_text(script, encoding="utf-8", newline="\n")
