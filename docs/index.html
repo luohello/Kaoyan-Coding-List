@@ -9,37 +9,66 @@
 <script defer src="problems.js"></script>
 <script defer src="examples.js"></script>
 <script defer src="solutions.js"></script>
+<script defer src="art-basics.js"></script>
+<script defer src="art-topics.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
-<header>
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#087c61"/><path d="M13 13l-7 7 7 7m14-14 7 7-7 7m-4-18-6 22" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>复试机考 <span>刷题工作台</span></div>
-  <button id="templates"><svg viewBox="0 0 24 24"><path d="M13 3H5v18h14V9zM13 3v6h6M9 13h6m-6 4h4"/></svg>考场模板</button>
-  <a href="https://github.com/luohello/Kaoyan-Coding-List" class="repo" target="_blank" rel="noopener" aria-label="GitHub 仓库"><svg viewBox="0 0 24 24"><path d="M9 21v-4c-4 1-5-2-5-2m11 6v-4c0-1-.3-1.6-1-2 4-.5 6-2 6-6 0-1.5-.4-2.7-1.4-3.6.2-.9.2-2-.1-3.2-1.3 0-2.5.6-3.5 1.3a14 14 0 0 0-6 0C8 2.8 6.8 2.2 5.5 2.2c-.3 1.2-.3 2.3-.1 3.2C4.4 6.3 4 7.5 4 9c0 4 2 5.5 6 6-.6.5-1 1-1 2"/></svg>GitHub</a>
-</header>
 <div class="layout">
   <aside>
+    <div class="mark">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M1 6q7-1 12 3v16q-6-4-12-3z" fill="#e7ffda"/>
+        <path d="M15 9q5-4 12-3v16q-6-1-12 3z" fill="#b2eb84"/>
+        <path d="m9 3 4 3 7-5" stroke="#b2eb84" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>复试机考</span>
+      <span class="submark">刷题工作台</span>
+    </div>
     <div class="overview" role="region" aria-label="打卡总进度">
       <div id="stats" aria-live="polite" aria-atomic="true"></div>
       <small id="storage" role="alert"></small>
     </div>
+    <div class="idx">章节目录</div>
     <nav id="nav" aria-label="按章节筛选"></nav>
   </aside>
   <main>
-    <div id="mobile"><select id="jump" aria-label="跳转到章节"></select></div>
+    <div class="topline">
+      <div class="lab">刷题工作台</div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="search" placeholder="搜题号或知识点" aria-label="搜索题号、题名或知识点">
+      </label>
+      <button id="templates" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H5v18h14V9zM13 3v6h6M9 13h6m-6 4h4"/></svg>考场模板
+      </button>
+      <a href="https://github.com/luohello/Kaoyan-Coding-List" class="repo" target="_blank" rel="noopener" aria-label="GitHub 仓库">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21v-4c-4 1-5-2-5-2m11 6v-4c0-1-.3-1.6-1-2 4-.5 6-2 6-6 0-1.5-.4-2.7-1.4-3.6.2-.9.2-2-.1-3.2-1.3 0-2.5.6-3.5 1.3a14 14 0 0 0-6 0C8 2.8 6.8 2.2 5.5 2.2c-.3 1.2-.3 2.3-.1 3.2C4.4 6.3 4 7.5 4 9c0 4 2 5.5 6 6-.6.5-1 1-1 2"/></svg>GitHub
+      </a>
+    </div>
+    <div id="mobile">
+      <select id="jump" aria-label="跳转到章节"></select>
+    </div>
     <div class="toolbar">
       <div id="filters" role="group" aria-label="题目难度">
-        <button data-mode="all">全部难度</button><button data-mode="简单">简单</button><button data-mode="中等">中等</button><button data-mode="困难">困难</button>
+        <button type="button" data-mode="all">全部难度</button><button type="button" data-mode="简单">简单</button><button type="button" data-mode="中等">中等</button><button type="button" data-mode="困难">困难</button>
       </div>
-      <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" placeholder="搜题号或知识点" aria-label="搜索题号、题名或知识点"></label>
+      <div id="bar">
+        <span id="result"></span>
+        <label><input type="checkbox" id="todo">只看未完成</label>
+      </div>
     </div>
-    <div id="bar"><span id="result"></span><label><input type="checkbox" id="todo">只看未完成</label></div>
     <div id="content"></div>
     <footer>力扣沿用原题难度。洛谷入门对应简单，普及- 至普及+/提高- 对应中等，提高及以上对应困难。U381899 暂评为中等。<br>打卡只保存在当前浏览器，清除网站数据会丢失进度。</footer>
   </main>
 </div>
 <dialog id="modal" aria-labelledby="dialogTitle">
-  <div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">×</button></div>
+  <div class="dialogHead">
+    <h2 id="dialogTitle"></h2>
+    <button id="close" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
   <div id="details"></div>
 </dialog>
 </body>
