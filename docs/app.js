@@ -24,8 +24,7 @@ const drinkSvg = `<svg class="d-drink" role="img" aria-label="装着冰块的汽
 let mode = 'all';
 let section = -1;
 let done = new Set();
-let visibleNow = [];
-let pinned = null;
+
 
 const tasks = [];
 for (const ch of chapters) {
@@ -127,8 +126,13 @@ function tile(t) {
     <div class="actions">
       <button type="button" class="hint" data-hint="${esc(key)}" aria-label="${esc(p.id)} 分层提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/></svg>提示</button>
       ${item ? `<button type="button" class="solution" data-solution="${esc(key)}" aria-label="查看小罗的 ${esc(p.id)} 题解">小罗题解</button>` : ''}
+      <button type="button" class="practice" data-practice="${esc(key)}" aria-label="展开练习 ${esc(p.id)} ${esc(p.title)}">${checked ? '复习' : '练这题'}</button>
     </div>
   </div>`;
+}
+
+function learned(group) {
+  return group.problems.some(p => done.has(group.id + '/' + p.id));
 }
 
 function chapterPanel(c, visible) {
@@ -141,100 +145,63 @@ function chapterPanel(c, visible) {
       const entries = visible.filter(t => t.g === g);
       if (!entries.length) return '';
       return `<article><div class="topic">
-        <h2><span>${esc(g.id)}</span> ${esc(g.title)}</h2>
+        <h2><span>${esc(g.id)}</span> ${esc(g.title)}<small class="learned" ${learned(g) ? '' : 'hidden'}>已学</small></h2>
         ${g.id === '0.1' ? '<button type="button" class="compare" id="compare">&lt;/&gt;　双栏代码对比</button>' : ''}
       </div><div class="pair">${entries.map(tile).join('')}</div></article>`;
     }).join('')}
   </section>`;
 }
 
-function nextUndone(rows, current) {
-  const pending = rows.filter(r => !done.has(r.key));
-  if (!pending.length) return null;
-  const idx = rows.indexOf(current);
-  if (idx === -1) return pending[0];
-  for (let i = idx + 1; i < rows.length; i++) {
-    if (!done.has(rows[i].key)) return rows[i];
-  }
-  return pending[0];
+// 只在用户选中的题目原位展开。筛选重绘列表时自然收起，不代选下一题。
+function closePractice(restoreFocus = true) {
+  const panel = $('focus');
+  if (!panel) return;
+  const row = panel.previousElementSibling;
+  panel.remove();
+  row.hidden = false;
+  if (restoreFocus) row.querySelector('.practice').focus();
 }
 
-function toggleDone(key, checked, fromFocus = false) {
-  if (checked) done.add(key);
+function toggleDone(box) {
+  const key = box.dataset.key;
+  if (box.checked) done.add(key);
   else done.delete(key);
   saveDone();
   renderProgress();
   if ($('todo').checked) {
     render();
-    if (fromFocus) $('mark')?.focus({ preventScroll: true });
     return;
   }
-  for (const box of document.querySelectorAll('#content input[data-key]')) {
-    if (box.dataset.key === key) {
-      box.checked = checked;
-      box.closest('.task')?.classList.toggle('done', checked);
-      break;
-    }
-  }
-  paintFocus(visibleNow, pinned);
-  if (fromFocus) $('mark')?.focus({ preventScroll: true });
+  const row = box.closest('.task');
+  row.classList.toggle('done', box.checked);
+  row.querySelector('.practice').textContent = box.checked ? '复习' : '练这题';
+  const group = tasks.find(t => t.key === key).g;
+  row.closest('article').querySelector('.learned').hidden = !learned(group);
 }
 
-function paintFocus(rows, prefer = null) {
-  visibleNow = rows;
-  if (!rows.length) {
-    pinned = null;
-    $('focus').hidden = true;
-    return;
-  }
-  const hasAllDone = rows.every(r => done.has(r.key));
-  const globalAllDone = tasks.every(r => done.has(r.key));
-  const preferValid = prefer ? rows.find(r => r.key === prefer.key) : null;
-
-  if (hasAllDone && !preferValid) {
-    pinned = null;
-    $('focus').hidden = false;
-    $('focus').innerHTML = `<div class="fg">
-      <div class="kicker"><b class="done">全部完成</b><span>${globalAllDone ? '恭喜收官' : '本组已完成'}</span></div>
-      <div class="big">${globalAllDone ? '整份题单已全部完成' : '当前筛选内的练习已全部完成'}</div>
-      <div class="sub">${globalAllDone ? `共 ${tasks.length} 条练习，随时可复盘思路或查阅考场模板。` : `已完成 ${rows.length} 条，可以切换章节继续刷题。`}</div>
-      <div class="go">
-        ${globalAllDone
-          ? '<button type="button" class="primary" id="focusTemplates">查看考场模板</button>'
-          : '<button type="button" class="primary" id="backToAll">继续其余未完成练习　→</button>'}
-      </div>
-    </div>
-    <div class="chapterNo doneBadge" aria-hidden="true">${globalAllDone ? '100%' : '✓'}</div>`;
-    if ($('focusTemplates')) $('focusTemplates').onclick = openTemplates;
-    if ($('backToAll')) {
-      $('backToAll').onclick = () => {
-        mode = 'all';
-        $('todo').checked = true;
-        setChapter(-1);
-      };
-    }
-    return;
-  }
-
-  const t = preferValid || rows.find(r => !done.has(r.key)) || rows[0];
-  pinned = t;
-  $('focus').hidden = false;
+function openPractice(button) {
+  closePractice(false);
+  const t = tasks.find(t => t.key === button.dataset.practice);
+  const row = button.closest('.task');
+  const box = row.querySelector('input');
+  const panel = document.createElement('div');
+  panel.id = 'focus';
+  panel.setAttribute('role', 'region');
+  panel.setAttribute('aria-label', '当前练习');
+  row.after(panel);
+  row.hidden = true;
   const { p, g, key, lc } = t;
-  const checked = done.has(key);
   const source = lc ? '力扣' : '洛谷';
   const hasSolution = Boolean(getSolution(key));
-  const hasNext = checked && rows.some(r => !done.has(r.key));
-  const badgeText = checked ? (hasAllDone ? '全部完成' : '已完成') : '当前练习';
 
-  $('focus').innerHTML = `<div class="fg">
-    <div class="kicker"><b class="${checked ? 'done' : ''}">${badgeText}</b><span>${esc(g.id)}　${esc(g.title)}</span></div>
+  panel.innerHTML = `<button type="button" id="fold" aria-label="收起当前练习">收起</button>
+  <div class="fg">
+    <div class="kicker"><b></b><span>${esc(g.id)}　${esc(g.title)}</span></div>
     <div class="big">${esc(p.title)}</div>
     <div class="sub">${source}　${esc(p.id)}　·　${esc(p.level)}</div>
     <div class="go">
       <a href="${esc(p.url)}" target="_blank" rel="noopener">去${source}做题　↗</a>
-      <button type="button" id="mark" aria-pressed="${checked}">${checked ? '已打卡 · 撤销' : '✓　完成打卡'}</button>
-      ${hasNext ? '<button type="button" id="more">下一题　→</button>' : ''}
-      ${checked && hasAllDone && !globalAllDone ? '<button type="button" id="backToAll">继续其余练习　→</button>' : ''}
+      <button type="button" id="mark"></button>
       <div class="quick">
         <button type="button" id="promptMe">提示</button>
         ${hasSolution ? '<button type="button" id="readMe">小罗题解</button>' : ''}
@@ -245,23 +212,24 @@ function paintFocus(rows, prefer = null) {
 
   $('promptMe').onclick = () => showHint(t);
   if ($('readMe')) $('readMe').onclick = () => showSolution(t);
-  $('mark').onclick = () => toggleDone(key, !done.has(key), true);
-  if ($('more')) {
-    $('more').onclick = () => {
-      const target = nextUndone(rows, t);
-      if (target) {
-        paintFocus(rows, target);
-        $('focus').querySelector('a')?.focus({ preventScroll: true });
-      }
-    };
+  function syncMark() {
+    const badge = panel.querySelector('.kicker b');
+    badge.textContent = box.checked ? '已完成' : '当前练习';
+    badge.classList.toggle('done', box.checked);
+    $('mark').textContent = box.checked ? '已打卡 · 撤销' : '✓　完成打卡';
+    $('mark').setAttribute('aria-pressed', String(box.checked));
   }
-  if ($('backToAll')) {
-    $('backToAll').onclick = () => {
-      mode = 'all';
-      $('todo').checked = true;
-      setChapter(-1);
-    };
-  }
+  syncMark();
+  $('mark').onclick = () => {
+    box.click();
+    if (panel.isConnected) syncMark();
+  };
+  $('fold').onclick = () => closePractice();
+  panel.onkeydown = e => {
+    if (e.key === 'Escape') closePractice();
+  };
+  panel.querySelector('a').focus({ preventScroll: true });
+  panel.scrollIntoView({ block: 'nearest' });
 }
 
 function render() {
@@ -272,7 +240,6 @@ function render() {
   for (const b of $('filters').children) b.setAttribute('aria-pressed', b.dataset.mode === mode);
   for (const b of $('nav').children) b.setAttribute('aria-pressed', Number(b.dataset.ch) === section);
   $('result').textContent = (mode === 'all' ? '全部练习' : mode) + '  ·  ' + visible.length + ' 条';
-  paintFocus(visible);
   const emptyHtml = $('todo').checked && baseVisible.length > 0
     ? '<div class="empty">当前筛选下的练习已全部完成。<button type="button" id="showAll">查看已完成</button></div>'
     : '<div class="empty">当前筛选下没有练习。<button type="button" id="reset">显示全部练习</button></div>';
@@ -299,9 +266,7 @@ $('todo').onchange = () => render();
 $('search').oninput = () => render();
 
 $('content').onchange = e => {
-  const k = e.target.dataset.key;
-  if (!k) return;
-  toggleDone(k, e.target.checked, false);
+  if (e.target.matches('input[data-key]')) toggleDone(e.target);
 };
 
 function show(title, html, kind) {
@@ -396,6 +361,7 @@ function openTemplates() {
 $('content').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.dataset.practice) return openPractice(b);
   if (b.id === 'showAll') {
     $('todo').checked = false;
     render();

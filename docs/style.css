@@ -441,6 +441,8 @@ main {
 
 /* 浅奶黄当前练习卡 */
 #focus {
+  position: relative;
+  scroll-margin-block: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -448,11 +450,22 @@ main {
   padding: 22px 28px;
   background: var(--cream);
   border: 1px solid var(--cream-edge);
-  border-radius: 16px;
+  border-radius: 0;
 }
 
-#focus[hidden] {
+.task[hidden] {
   display: none;
+}
+
+#fold {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  padding: 7px 10px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .fg {
@@ -524,8 +537,7 @@ main {
   transition: filter 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
 }
 
-.go a,
-.go .primary {
+.go a {
   background: #165a48;
   border-color: #165a48;
   color: #ffffff;
@@ -591,10 +603,6 @@ main {
   color: #937424;
   text-align: center;
   white-space: nowrap;
-}
-
-.chapterNo.doneBadge {
-  color: #165a48;
 }
 
 /* 筛选工具栏 */
@@ -735,6 +743,13 @@ article {
   margin-right: 6px;
   font: 500 13px var(--mono);
   color: #48675c;
+}
+
+.learned {
+  margin-left: 8px;
+  color: var(--ac);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .compare {
@@ -911,7 +926,7 @@ article {
   justify-content: flex-start;
   gap: 8px;
   flex: none;
-  min-width: 146px;
+  min-width: 214px;
 }
 
 .actions button {
@@ -949,7 +964,20 @@ article {
   font-weight: 600;
 }
 
+.actions .practice {
+  margin-left: auto;
+  min-width: 58px;
+  justify-content: center;
+  background: var(--cream);
+  color: #684d0d;
+  border: 1px solid var(--cream-edge);
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .practice:hover {
+    background: var(--cream-tag);
+  }
+
   .solution:hover {
     background: #c2e8d9;
   }
@@ -1502,15 +1530,13 @@ h3 {
   }
 
   #focus {
-    position: relative;
     display: block;
     padding: 15px;
-    border-radius: 14px;
   }
 
   .d-drink {
     position: absolute;
-    top: 34px;
+    top: 40px;
     right: 12px;
     width: 74px;
     margin: 0;
@@ -1673,10 +1699,20 @@ h3 {
   }
 }
 
-@media (max-width: 440px) {
-  .go #more,
-  .go #backToAll {
-    flex-basis: 100%;
+@media (max-width: 500px) {
+  .task {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+
+  .actions {
+    grid-column: 2;
+    gap: 12px;
+  }
+
+  .actions .hint {
+    padding-inline: 0;
   }
 }
 
@@ -1716,11 +1752,6 @@ h3 {
     padding: 7px 6px;
   }
 
-  .actions {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 3px;
-  }
 }
 
 button:active,
