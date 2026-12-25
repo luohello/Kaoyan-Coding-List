@@ -1,0 +1,47 @@
+name: 同步题解到打卡页
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'solutions/**'
+      - 'docs/problems.js'
+      - 'tools/solutions.py'
+      - '.github/workflows/sync-solutions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sync-solutions-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+
+      - name: 生成题解索引和网页数据
+        run: |
+          python3 tools/solutions.py
+          git add -- solutions/README.md docs/solutions.js docs/index.html
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m '同步题解索引和打卡页数据'
+            git push origin HEAD:main
+          fi
+
+      # GITHUB_TOKEN 推送不会自动触发从分支发布的 Pages 构建。
+      # 手动重跑时即使数据已同步，也可以重新请求发布。
+      - name: 发布最新的打卡页
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -36,6 +36,12 @@ $$
 
 投递时只要写思路和代码。由 AI 补充的分析统一放在「复杂度（由 AI 根据代码分析）」小节，写明时间复杂度、额外空间复杂度和判断依据。归档脚本本身不推算复杂度。
 
-在仓库根目录运行 `python tools/solutions.py --import`，按小节归档并更新[题解索引](../solutions/)和打卡页。题号不明确或已有同名文件时会保留原文件，方便核对。修改已归档的题解或调整题单后，运行 `python tools/solutions.py` 即可刷新索引。
+在仓库根目录运行 `python tools/solutions.py --import`，按小节归档并更新[题解索引](../solutions/)和打卡页。题号不明确或已有同名文件时会保留原文件，方便核对。
+
+## 修改已归档的题解
+
+直接在 GitHub 修改 `solutions/` 章节目录里的题解或源码，提交到 `main` 后，[同步题解到打卡页](https://github.com/luohello/Kaoyan-Coding-List/actions/workflows/sync-solutions.yml) 会自动更新索引和网页数据，再请求 GitHub Pages 发布。发布完成后刷新打卡页即可。请直接改原稿，`solutions/README.md` 和 `docs/solutions.js` 会由脚本重新生成。
+
+想先在本地预览，可以运行 `python tools/solutions.py`，再打开 `docs/index.html`。自动同步只处理已归档的文件，`inbox/` 里的草稿仍需单独整理。
 
 打卡页按「我的思路」「复杂度」「代码」展示题解。没写的部分显示「暂无」，有代码时才显示「展开代码」。脚本只整理文件，不会执行源码、提交 Git 或推送。

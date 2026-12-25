@@ -1,5 +1,6 @@
 """Organize the author's submissions and rebuild the public solution indexes."""
 import argparse
+import hashlib
 import json
 import re
 from collections import defaultdict
@@ -140,6 +141,19 @@ def read_solution(archive, files):
     return result
 
 
+def version_solution_script(docs, script):
+    """Give each generated dataset a stable URL, including for offline copies."""
+    page = docs / "index.html"
+    html = page.read_text(encoding="utf-8")
+    version = hashlib.sha256(script.encode("utf-8")).hexdigest()[:12]
+    updated, count = re.subn(r'src="solutions\.js(?:\?v=[a-f0-9]+)?"',
+                             f'src="solutions.js?v={version}"', html)
+    if count != 1:
+        raise ValueError("请检查 docs/index.html 中的 solutions.js 引用")
+    if updated != html:
+        page.write_text(updated, encoding="utf-8", newline="\n")
+
+
 def build_indexes(root, chapters, entries):
     archive = root / "solutions"
     archive.mkdir(exist_ok=True)
@@ -196,6 +210,7 @@ def build_indexes(root, chapters, entries):
     solutions = {key: group[0] if len(group) == 1 else {"methods": group}
                  for key, group in methods.items()}
     script = "const solutionFiles = " + json.dumps(solutions, ensure_ascii=False, indent=2) + ";\n"
+    version_solution_script(root / "docs", script)
     (archive / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (root / "docs/solutions.js").write_text(script, encoding="utf-8", newline="\n")
     print(f"已整理 {len(paths)} / {len(entries)} 条练习")
