@@ -29,14 +29,14 @@
 
 | 小节 | 原题 | 我的思路 | 复杂度 | 代码 |
 | --- | --- | --- | --- | --- |
-| 0.1 | [LC 2235 两整数相加](https://leetcode.cn/problems/add-two-integers/) | 暂无 | [AI 分析](00/0.1-LC2235.md) | [文中代码](00/0.1-LC2235.md) |
-| 0.1 | [P1001 A+B Problem](https://www.luogu.com.cn/problem/P1001) | 暂无 | [AI 分析](00/0.1-P1001.md) | [文中代码](00/0.1-P1001.md) |
-| 0.2 | [P5706 再分肥宅水](https://www.luogu.com.cn/problem/P5706) | [看思路](00/0.2-P5706.md) | [AI 分析](00/0.2-P5706.md) | [文中代码](00/0.2-P5706.md) |
-| 0.3 | [P5015 标题统计](https://www.luogu.com.cn/problem/P5015) | [看思路](00/0.3-P5015.md) | [AI 分析](00/0.3-P5015.md) | [文中代码](00/0.3-P5015.md) |
-| 1.1 | [LC 2094 找出 3 位偶数](https://leetcode.cn/problems/finding-3-digit-even-numbers/) | [看思路](01/1.1-LC2094.md) | [AI 分析](01/1.1-LC2094.md) | [文中代码](01/1.1-LC2094.md) |
-| 1.1 | [P1618 三连击（升级版）](https://www.luogu.com.cn/problem/P1618) · 解法 1 | [先约分，再枚举](01/1.1-P1618_s1.md) | [AI 分析](01/1.1-P1618_s1.md) | [文中代码](01/1.1-P1618_s1.md) |
-| 1.1 | [P1618 三连击（升级版）](https://www.luogu.com.cn/problem/P1618) · 解法 2 | [交叉相乘，判断整除](01/1.1-P1618_s2.md) | [AI 分析](01/1.1-P1618_s2.md) | [文中代码](01/1.1-P1618_s2.md) |
-| 1.2 | [LC 661 图片平滑器](https://leetcode.cn/problems/image-smoother/) | [看思路](01/1.2-LC661.md) | [AI 分析](01/1.2-LC661.md) | [文中代码](01/1.2-LC661.md) |
-| 1.2 | [P1179 数字统计](https://www.luogu.com.cn/problem/P1179) | [看思路](01/1.2-P1179.md) | [AI 分析](01/1.2-P1179.md) | [文中代码](01/1.2-P1179.md) |
-| 1.3 | [LC 1154 一年中的第几天](https://leetcode.cn/problems/day-of-the-year/) | [看思路](01/1.3-LC1154.md) | [AI 分析](01/1.3-LC1154.md) | [文中代码](01/1.3-LC1154.md) |
-| 1.3 | [U172045 计算星期几](https://www.luogu.com.cn/problem/U172045) | [看思路](01/1.3-U172045.md) | [AI 分析](01/1.3-U172045.md) | [文中代码](01/1.3-U172045.md) |
+| 0.1 | [LC 2235 两整数相加](https://leetcode.cn/problems/add-two-integers/) | 暂无 | [看分析](00/0.1-LC2235.md) | [文中代码](00/0.1-LC2235.md) |
+| 0.1 | [P1001 A+B Problem](https://www.luogu.com.cn/problem/P1001) | 暂无 | [看分析](00/0.1-P1001.md) | [文中代码](00/0.1-P1001.md) |
+| 0.2 | [P5706 再分肥宅水](https://www.luogu.com.cn/problem/P5706) | [看思路](00/0.2-P5706.md) | [看分析](00/0.2-P5706.md) | [文中代码](00/0.2-P5706.md) |
+| 0.3 | [P5015 标题统计](https://www.luogu.com.cn/problem/P5015) | [看思路](00/0.3-P5015.md) | [看分析](00/0.3-P5015.md) | [文中代码](00/0.3-P5015.md) |
+| 1.1 | [LC 2094 找出 3 位偶数](https://leetcode.cn/problems/finding-3-digit-even-numbers/) | [看思路](01/1.1-LC2094.md) | [看分析](01/1.1-LC2094.md) | [文中代码](01/1.1-LC2094.md) |
+| 1.1 | [P1618 三连击（升级版）](https://www.luogu.com.cn/problem/P1618) · 解法 1 | [先约分，再枚举](01/1.1-P1618_s1.md) | [看分析](01/1.1-P1618_s1.md) | [文中代码](01/1.1-P1618_s1.md) |
+| 1.1 | [P1618 三连击（升级版）](https://www.luogu.com.cn/problem/P1618) · 解法 2 | [交叉相乘，判断整除](01/1.1-P1618_s2.md) | [看分析](01/1.1-P1618_s2.md) | [文中代码](01/1.1-P1618_s2.md) |
+| 1.2 | [LC 661 图片平滑器](https://leetcode.cn/problems/image-smoother/) | [看思路](01/1.2-LC661.md) | [看分析](01/1.2-LC661.md) | [文中代码](01/1.2-LC661.md) |
+| 1.2 | [P1179 数字统计](https://www.luogu.com.cn/problem/P1179) | [看思路](01/1.2-P1179.md) | [看分析](01/1.2-P1179.md) | [文中代码](01/1.2-P1179.md) |
+| 1.3 | [LC 1154 一年中的第几天](https://leetcode.cn/problems/day-of-the-year/) | [看思路](01/1.3-LC1154.md) | [看分析](01/1.3-LC1154.md) | [文中代码](01/1.3-LC1154.md) |
+| 1.3 | [U172045 计算星期几](https://www.luogu.com.cn/problem/U172045) | [看思路](01/1.3-U172045.md) | [看分析](01/1.3-U172045.md) | [文中代码](01/1.3-U172045.md) |
