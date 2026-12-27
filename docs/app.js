@@ -90,6 +90,10 @@ function storageWarning() {
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
   if (Array.isArray(stored)) done = new Set(stored);
+  // 增加星期计算后，原 1.4 的进制转换移到 1.5。
+  for (const id of ['LC 504', 'P1143']) {
+    if (done.delete('1.4/' + id)) done.add('1.5/' + id);
+  }
   // 第 3 章删去前两节后，按题号把旧进度对应到新小节，避免串题。
   for (const t of tasks) {
     if (t.ch.number !== 3) continue;
