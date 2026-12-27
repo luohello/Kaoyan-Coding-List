@@ -300,50 +300,6 @@ const chapters = [
     "sections": [
       {
         "id": "3.1",
-        "title": "vector",
-        "problems": [
-          {
-            "id": "LC 1929",
-            "title": "数组串联",
-            "url": "https://leetcode.cn/problems/concatenation-of-array/",
-            "level": "简单",
-            "focus": "用 `vector` 扩容和追加"
-          },
-          {
-            "id": "P3156",
-            "title": "询问学号",
-            "url": "https://www.luogu.com.cn/problem/P3156",
-            "level": "简单",
-            "focus": "`vector` 下标访问"
-          }
-        ],
-        "lcHint": "先预留 2n 个位置，再把原数组追加两遍。注意 `reserve` 只预留容量。",
-        "lgHint": "按下标查询，注意题目的编号从 1 开始。"
-      },
-      {
-        "id": "3.2",
-        "title": "string",
-        "problems": [
-          {
-            "id": "LC 58",
-            "title": "最后一个单词的长度",
-            "url": "https://leetcode.cn/problems/length-of-last-word/",
-            "level": "简单",
-            "focus": "用 `string` 从末尾定位单词"
-          },
-          {
-            "id": "P5734",
-            "title": "文字处理软件",
-            "url": "https://www.luogu.com.cn/problem/P5734",
-            "level": "中等",
-            "focus": "`string` 成员函数"
-          }
-        ],
-        "lcHint": "先跳过末尾空格，再向前数连续的非空格字符，避免下标越界。",
-        "lgHint": "练习拼接、截取、插入和查找。"
-      },
-      {
-        "id": "3.3",
         "title": "stack",
         "problems": [
           {
@@ -365,7 +321,7 @@ const chapters = [
         "lgHint": "遇到运算符时，先弹出的是右操作数。"
       },
       {
-        "id": "3.4",
+        "id": "3.2",
         "title": "set",
         "problems": [
           {
@@ -387,7 +343,7 @@ const chapters = [
         "lgHint": "利用有序性，去重后依次输出。"
       },
       {
-        "id": "3.5",
+        "id": "3.3",
         "title": "multiset",
         "problems": [
           {
@@ -409,7 +365,7 @@ const chapters = [
         "lgHint": "练习取出两个最小值。重量相同时，每次用迭代器只删一个。"
       },
       {
-        "id": "3.6",
+        "id": "3.4",
         "title": "map",
         "problems": [
           {
@@ -431,7 +387,7 @@ const chapters = [
         "lgHint": "区分查询、更新和删除，避免查询时意外插入新键。"
       },
       {
-        "id": "3.7",
+        "id": "3.5",
         "title": "queue",
         "problems": [
           {
@@ -453,7 +409,7 @@ const chapters = [
         "lgHint": "让报数后留在圈内的人重新排到队尾。"
       },
       {
-        "id": "3.8",
+        "id": "3.6",
         "title": "priority_queue",
         "problems": [
           {

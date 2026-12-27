@@ -90,6 +90,12 @@ function storageWarning() {
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
   if (Array.isArray(stored)) done = new Set(stored);
+  // 第 3 章删去前两节后，按题号把旧进度对应到新小节，避免串题。
+  for (const t of tasks) {
+    if (t.ch.number !== 3) continue;
+    const previous = '3.' + (Number(t.g.id.split('.')[1]) + 2) + '/' + t.p.id;
+    if (done.delete(previous)) done.add(t.key);
+  }
 } catch {
   storageWarning();
 }
