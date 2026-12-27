@@ -130,5 +130,33 @@ const solutionFiles = {
     "files": [
       "01/1.2-P1179.md"
     ]
+  },
+  "1.3/LC 1154": {
+    "note": "## 我的思路\n\n这种模拟日期题，可以考验常识，也可以锻炼针对细节的处理能力，而且确实各大机考都爱考",
+    "complexity": "## 复杂度（由 AI 根据代码分析）\n\n时间复杂度为 $O(1)$。日期字符串的长度固定为 10，判断闰年只需常数次运算。即使输入的是 12 月，也只需累加前 11 个月的天数。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "class Solution {\n    vector<int>mo={0,31,28,31,30,31,30,31,31,30,31,30,31};\npublic:\n    int dayOfYear(string date) {\n        //转日期\n        int year=0,day=0,month=0;\n        for(int i=0;i<4;i++)year=year*10+(date[i]-'0');\n        for(int i=5;i<7;i++)month=month*10+(date[i]-'0');\n        for(int i=8;i<10;i++)day=day*10+(date[i]-'0');\n\n\n        //计算闰年\n        int flag=0;//先计算是否是闰年\n        if(year%400==0||((year%4==0)&&(year%100!=0)))flag=1;//常识杀手\n\n        int ans=0;\n        for(int i=1;i<month;i++){\n            ans+=mo[i];\n            if(i==2&&flag)ans++;//注意下如果超过两月且在闰年的话就加一天\n        }\n        return ans+day;\n    }\n};",
+        "path": "01/1.3-LC1154.md"
+      }
+    ],
+    "files": [
+      "01/1.3-LC1154.md"
+    ]
+  },
+  "1.3/U172045": {
+    "note": "## 我的思路\n\n难点在于，怎样将年份转换成统一的度量，然后发现一周7天可以使用模数的技巧，其他的就不难了\n\n注意细节的处理，可以多看看我的注释",
+    "complexity": "## 复杂度（由 AI 根据代码分析）\n\n时间复杂度为 $O(y)$，其中 $y$ 是输入年份。计算目标日期时，`calday` 遍历 $y-1000$ 个完整年份。计算基准日时，`calday` 固定遍历 $1000$ 年。两次合计遍历 $y$ 年，每次最多再累加 11 个月的天数。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "#include<bits/stdc++.h>\n#define maxn 100500\n#define ll long long\nusing namespace std;\n//我们以1000年1月1日为零点，计算每个日期离这个日期的天数\n//拟一个函数,方便后续复用\nvector<int>mo={0,31,28,31,30,31,30,31,31,30,31,30,31};\nvector<string>rec={\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\",\"Saturday\",\"Sunday\"};\nint calday(int y,int m,int d){\n    int res=0;\n    //注意闰年\n    for(int i=1000;i<y;i++){\n        res+=365;\n        if(i%400==0||((i%4==0)&&(i%100!=0)))res++;//闰年多一天\n    }\n\n    //注意2月\n    for(int i=1;i<m;i++){\n        res+=mo[i];\n        if(i==2&&(y%400==0||((y%4==0)&&(y%100!=0))))res++;\n    }\n    res+=d;\n    return res;\n}\nint main(){\n    int y,m,d;\n    cin>>y>>m>>d;\n    int cur=calday(y,m,d);\n    int std=calday(2000,1,1);\n    int ans=cur-std;\n    ans=ans%7;//因为每隔七天，星期不变\n    int week=6-1;//考虑之后的模数存在的偏移量\n    week=((ans+week)%7+7)%7;\n    cout<<rec[week];\n}",
+        "path": "01/1.3-U172045.md"
+      }
+    ],
+    "files": [
+      "01/1.3-U172045.md"
+    ]
   }
 };
