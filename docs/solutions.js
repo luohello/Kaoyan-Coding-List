@@ -102,5 +102,33 @@ const solutionFiles = {
         "title": "交叉相乘，判断整除"
       }
     ]
+  },
+  "1.2/LC 661": {
+    "note": "## 我的思路\n\n朴素思路，直接模拟取对应格子周围的值的综合作为平均值，但是复杂度直接升为O(8*n^2)。\n（可选）如果可以的话可以试试二维前缀和的方法将常数降低，这是某些题目可能出现的情况，即便算法时间复杂度量级相同，也有可能出现常数过大而超时的情况",
+    "complexity": "## 复杂度（由 AI 根据代码分析）\n\n时间复杂度为 $O(nm)$。设图片有 $n$ 行、$m$ 列。每个格子都要检查固定的 $8$ 个方向，共处理 $nm$ 个格子。若图片是 $n$ 行 $n$ 列的正方形，则为 $O(n^2)$。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "class Solution {\n    vector<vector<int>>dir={{0,1},{0,-1},{-1,0},{-1,-1},{1,1},{1,0},{1,-1},{-1,1}};\n    int solve(int x,int y,vector<vector<int>>& img){//'&'传引用调用不会直接复制数组\n        int n=img.size();\n        int m=img[0].size();\n        int res=img[x][y];\n        int cnt=1;\n        for(int i=0;i<8;i++){\n            int nx=x+dir[i][0];\n            int ny=y+dir[i][1];\n            if(nx>=0&&nx<n&&ny>=0&&ny<m)res+=img[nx][ny],cnt++;\n        }\n        return res/cnt;\n    }\npublic:\n    vector<vector<int>> imageSmoother(vector<vector<int>>& img) {\n        int n=img.size();\n        int m=img[0].size();\n        vector<vector<int>>ans(n,vector<int>(m,0));\n        for(int i=0;i<n;i++){\n            for(int j=0;j<m;j++)ans[i][j]=solve(i,j,img);\n        }\n        return ans;\n    }\n};",
+        "path": "01/1.2-LC661.md"
+      }
+    ],
+    "files": [
+      "01/1.2-LC661.md"
+    ]
+  },
+  "1.2/P1179": {
+    "note": "## 我的思路\n\n这题的反映的一个点不在于怎么去模拟，而在于在不知道题的难度情况怎么知道是使用模拟去做会比较方便。\n\n如果是我的话，我建议是遇到人的算法题，都先想想能不能先使用最简单的算法做出来（模拟、暴力枚举、贪心），如果能做出来，时间复杂度是多少，数据范围能不能过？再去想比较高阶的算法或者数据结构能不能做\n\n像这道题的话，很轻松就可以看出来，每个数统计2的时间为常数，同时区间大小刚好",
+    "complexity": "## 复杂度（由 AI 根据代码分析）\n\n时间复杂度为 $O((R-L+1)D)$，其中 $D$ 是 $R$ 的十进制位数。区间内共有 $R-L+1$ 个整数，每个整数最多检查 $D$ 位。本题中 $R \\le 100000$，每个数最多检查 $6$ 位，所以按区间长度计为 $O(R-L+1)$。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "#include<bits/stdc++.h>\n#define maxn 100500\n#define INF 0x3f3f3f3f\nusing namespace std;\nint solve(int x){\n    int res=0;\n    while(x){\n        res+=(x%10)==2;\n        x/=10;\n    }\n    return res;\n}\nint main(){\n    int l,r;\n    cin>>l>>r;\n    //模拟统计即可\n    int ans=0;\n    for(int i=l;i<=r;i++){\n        ans+=solve(i);\n    }\n    cout<<ans<<endl;\n}",
+        "path": "01/1.2-P1179.md"
+      }
+    ],
+    "files": [
+      "01/1.2-P1179.md"
+    ]
   }
 };
