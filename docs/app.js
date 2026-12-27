@@ -90,9 +90,10 @@ function storageWarning() {
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
   if (Array.isArray(stored)) done = new Set(stored);
-  // 增加星期计算后，原 1.4 的进制转换移到 1.5。
+  // 星期题并入日期模拟，保留两版题单上的进制转换打卡。
+  if (done.delete('1.4/U172045')) done.add('1.3/U172045');
   for (const id of ['LC 504', 'P1143']) {
-    if (done.delete('1.4/' + id)) done.add('1.5/' + id);
+    if (done.delete('1.5/' + id)) done.add('1.4/' + id);
   }
   // 第 3 章删去前两节后，按题号把旧进度对应到新小节，避免串题。
   for (const t of tasks) {
