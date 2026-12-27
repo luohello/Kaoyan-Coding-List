@@ -189,7 +189,7 @@ def build_indexes(root, chapters, entries):
         count = sum(entries[key][0] == n for key in paths)
         lines.append(f"| 第 {n} 章　{c['title']} | {count} / {counts[n]} |")
     if paths:
-        lines.extend(["", "## 题解", "", "| 小节 | 原题 | 我的思路 | 复杂度 | 代码 |", "| --- | --- | --- | --- | --- |"])
+        lines.extend(["", "## 题解", "", "| 小节 | 原题 | 思路 | 复杂度 | 代码 |", "| --- | --- | --- | --- | --- |"])
         for key, (_, section, p) in entries.items():
             group = methods.get(key, [])
             for i, item in enumerate(group, 1):

@@ -335,7 +335,7 @@ function showHint(t) {
 }
 
 function solutionBody(item) {
-  const note = solutionSection('我的思路', item.note);
+  const note = solutionSection('思路', item.note);
   const analysis = solutionSection('复杂度', item.complexity);
   const code = (item.code || []).filter(block => block.text && block.text.trim()).map(({ lang, text }) => {
     const name = lang ? ' · ' + esc(lang) : '';
