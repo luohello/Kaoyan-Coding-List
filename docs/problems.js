@@ -158,9 +158,9 @@ const chapters = [
         "title": "最大公约数与最小公倍数",
         "problems": [
           {
-            "id": "LC 1979",
-            "title": "找出数组的最大公约数",
-            "url": "https://leetcode.cn/problems/find-greatest-common-divisor-of-array/",
+            "id": "LC 2413",
+            "title": "最小偶倍数",
+            "url": "https://leetcode.cn/problems/smallest-even-multiple/",
             "level": "简单"
           },
           {
