@@ -132,6 +132,17 @@ function setChapter(index) {
   window.scrollTo(0, 0);
 }
 
+function openChapterLink() {
+  const chapter = chapters.find(c => location.hash === '#chapter-' + c.number);
+  setChapter(chapter?.number ?? -1);
+}
+
+function navigateChapter(index) {
+  const hash = index === -1 ? '' : '#chapter-' + index;
+  if (location.hash === hash) setChapter(index);
+  else location.hash = hash;
+}
+
 $('nav').innerHTML = [{ number: -1, title: '全部章节' }, ...chapters].map(c => `
   <button type="button" data-ch="${c.number}">
     <span class="num">${c.number < 0 ? '☷' : String(c.number).padStart(2, '0')}</span>
@@ -283,10 +294,10 @@ $('filters').onclick = e => {
 
 $('nav').onclick = e => {
   const btn = e.target.closest('button');
-  if (btn) setChapter(+btn.dataset.ch);
+  if (btn) navigateChapter(+btn.dataset.ch);
 };
 
-$('jump').onchange = e => setChapter(+e.target.value);
+$('jump').onchange = e => navigateChapter(+e.target.value);
 $('todo').onchange = () => render();
 $('search').oninput = () => render();
 
@@ -437,7 +448,7 @@ $('content').onclick = e => {
   if (b.id === 'reset') {
     mode = 'all';
     $('todo').checked = false;
-    setChapter(-1);
+    navigateChapter(-1);
     return;
   }
   if (b.id === 'compare') {
@@ -465,4 +476,5 @@ $('modal').onclick = e => {
 };
 
 renderProgress();
-render();
+window.addEventListener('hashchange', openChapterLink);
+openChapterLink();
