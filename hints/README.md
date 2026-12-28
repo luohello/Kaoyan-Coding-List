@@ -59,8 +59,6 @@
 | 2.4 快速幂 | [P1226 快速幂](02/P1226.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1226.md) |
 | 2.5 矩阵快速幂 | [LC 509 斐波那契数](02/LC509.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC509.md) |
 | 2.5 矩阵快速幂 | [P1962 斐波那契数列](02/P1962.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1962.md) |
-| 2.6 同余与乘法逆元 | [LC 2400 恰好移动 k 步到达某一位置的方法数目](02/LC2400.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC2400.md) |
-| 2.6 同余与乘法逆元 | [U381899 乘法逆元](02/U381899.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/U381899.md) |
 
 ## 第 3 章　STL 常用容器
 

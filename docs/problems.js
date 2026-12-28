@@ -224,24 +224,6 @@ const chapters = [
             "level": "中等"
           }
         ]
-      },
-      {
-        "id": "2.6",
-        "title": "同余与乘法逆元",
-        "problems": [
-          {
-            "id": "LC 2400",
-            "title": "恰好移动 k 步到达某一位置的方法数目",
-            "url": "https://leetcode.cn/problems/number-of-ways-to-reach-a-position-after-exactly-k-steps/",
-            "level": "中等"
-          },
-          {
-            "id": "U381899",
-            "title": "乘法逆元",
-            "url": "https://www.luogu.com.cn/problem/U381899",
-            "level": "中等"
-          }
-        ]
       }
     ]
   },
