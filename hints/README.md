@@ -49,7 +49,8 @@
 | 小节 | 题目 | 修改提示 |
 | --- | --- | --- |
 | 2.1 基础位运算 | [LC 136 只出现一次的数字](02/LC136.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC136.md) |
-| 2.1 基础位运算 | [P1469 找筷子](02/P1469.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1469.md) |
+| 2.1 基础位运算 | [LC 231 2 的幂](02/LC231.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC231.md) |
+| 2.1 基础位运算 | [P7071 优秀的拆分](02/P7071.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P7071.md) |
 | 2.2 最大公约数与最小公倍数 | [LC 1979 找出数组的最大公约数](02/LC1979.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC1979.md) |
 | 2.2 最大公约数与最小公倍数 | [P1029 最大公约数和最小公倍数问题](02/P1029.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1029.md) |
 | 2.3 质数判定 | [LC 2614 对角线上的质数](02/LC2614.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC2614.md) |

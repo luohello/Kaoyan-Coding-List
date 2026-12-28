@@ -140,9 +140,15 @@ const chapters = [
             "level": "简单"
           },
           {
-            "id": "P1469",
-            "title": "找筷子",
-            "url": "https://www.luogu.com.cn/problem/P1469",
+            "id": "LC 231",
+            "title": "2 的幂",
+            "url": "https://leetcode.cn/problems/power-of-two/",
+            "level": "简单"
+          },
+          {
+            "id": "P7071",
+            "title": "优秀的拆分",
+            "url": "https://www.luogu.com.cn/problem/P7071",
             "level": "中等"
           }
         ]

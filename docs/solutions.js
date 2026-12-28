@@ -186,5 +186,67 @@ const solutionFiles = {
     "files": [
       "01/1.4-P1143.md"
     ]
+  },
+  "2.1/LC 136": {
+    "note": "## 思路\n\n想一想异或的三大关键性质:\n\n - 两个相同的数异或为0\n - 异或具有可逆性\n - 0在异或运算中可省",
+    "complexity": "## 复杂度\n\n时间复杂度为 $O(n)$。设 $n$ 为数组长度。每个元素参与一次异或，遍历一遍即可。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "class Solution {\npublic:\n    int singleNumber(vector<int>& nums) {\n        int ans=0;\n        for(auto &v:nums)ans^=v;\n        return ans;\n    }\n};",
+        "path": "02/2.1-LC136.md"
+      }
+    ],
+    "files": [
+      "02/2.1-LC136.md"
+    ]
+  },
+  "2.1/LC 231": {
+    "note": "## 思路\n\n这里涉及到一个关于位运算常用的结论，建议记忆，因为常用的不多：\n\n- $n \\mathbin{\\&} (-n)$ 表示 $n$ 的二进制从右往左的第一个二进制 $1$ 的大小",
+    "complexity": "## 复杂度\n\n时间复杂度为 $O(1)$。对固定宽度的整数，只需常数次比较、取负和按位与运算。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "class Solution {\npublic:\n    bool isPowerOfTwo(int n) {\n        return n>0&&((n==(n&(-n))));\n    }\n};",
+        "path": "02/2.1-LC231.md"
+      }
+    ],
+    "files": [
+      "02/2.1-LC231.md"
+    ]
+  },
+  "2.1/P7071": {
+    "methods": [
+      {
+        "note": "## 思路\n\n如果化成二进制看，会发现题干想要的恰好就是二进制上的1的大小，但是恰好不包含最右边的1，因此不包含奇数\n\n第一时间想到暴力枚举，枚举每一位上是否是1，然后输出答案",
+        "complexity": "## 复杂度\n\n偶数的时间复杂度为 $O(\\log n)$。先右移求出二进制位数，再从高位到低位检查一遍。奇数直接输出 `-1`，时间复杂度为 $O(1)$。",
+        "code": [
+          {
+            "lang": "cpp",
+            "text": "#include<bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n;\n    cin>>n;\n    if(n%2)cout<<-1;\n    else{\n        int len=0;\n        int tem=n;\n        while(tem)tem>>=1,len++;\n        for(int i=len-1;i>=0;i--)\n            if((n>>i)&1)cout<<(1<<i)<<\" \";\n    }\n}",
+            "path": "02/2.1-P7071_s1.md"
+          }
+        ],
+        "files": [
+          "02/2.1-P7071_s1.md"
+        ],
+        "title": "逐位枚举"
+      },
+      {
+        "note": "## 思路\n\n这是这道题的第二种解法，是在第一个解法的基础上改进的，基于位运算的结论\n\n$n \\mathbin{\\&} (-n)$ 提取二进制最右边的 $1$ 的大小，可以用来进行遍历\n\n$n \\gets n \\mathbin{\\&} (n-1)$ 消除二进制最右边的 $1$，是遍历的快捷结论\n\n这样能够时间复杂度进一步缩小为 $n$ 在二进制中含有的二进制 $1$ 的个数",
+        "complexity": "## 复杂度\n\n设 $k$ 是 $n$ 的二进制表示中 $1$ 的个数。对于偶数，每轮循环消去一个 $1$，共执行 $k$ 轮，逆序输出也需要 $O(k)$ 时间，总时间复杂度为 $O(k)$。奇数直接输出 `-1`，时间复杂度为 $O(1)$。",
+        "code": [
+          {
+            "lang": "cpp",
+            "text": "#include<bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n;\n    cin>>n;\n    if(n%2)cout<<-1;\n    else{\n        vector<int>ans;\n        while(n){\n            ans.push_back(n&(-n));//n&(-n)提取二进制最右边的1的大小\n            n=n&(n-1);//n=n&(n-1)消除二进制最右边的1\n        }\n        for(int i=ans.size()-1;i>=0;i--)cout<<ans[i]<<\" \";\n    }\n}",
+            "path": "02/2.1-P7071_s2.md"
+          }
+        ],
+        "files": [
+          "02/2.1-P7071_s2.md"
+        ],
+        "title": "只遍历二进制中的 1"
+      }
+    ]
   }
 };
