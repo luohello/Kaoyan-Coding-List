@@ -141,15 +141,15 @@ def read_solution(archive, files):
     return result
 
 
-def version_solution_script(docs, script):
+def version_script(docs, filename, script):
     """Give each generated dataset a stable URL, including for offline copies."""
     page = docs / "index.html"
     html = page.read_text(encoding="utf-8")
     version = hashlib.sha256(script.encode("utf-8")).hexdigest()[:12]
-    updated, count = re.subn(r'src="solutions\.js(?:\?v=[a-f0-9]+)?"',
-                             f'src="solutions.js?v={version}"', html)
+    updated, count = re.subn(r'src="' + re.escape(filename) + r'(?:\?v=[a-f0-9]+)?"',
+                             f'src="{filename}?v={version}"', html)
     if count != 1:
-        raise ValueError("请检查 docs/index.html 中的 solutions.js 引用")
+        raise ValueError(f"请检查 docs/index.html 中的 {filename} 引用")
     if updated != html:
         page.write_text(updated, encoding="utf-8", newline="\n")
 
@@ -194,8 +194,7 @@ def build_indexes(root, chapters, entries):
             group = methods.get(key, [])
             for i, item in enumerate(group, 1):
                 md = next((f for f in item["files"] if f.endswith(".md")), None)
-                label = "AI 分析" if item["complexity"] and "AI" in item["complexity"].splitlines()[0] else "看分析"
-                analysis = f"[{label}]({md})" if item["complexity"] else "暂无"
+                analysis = f"[看分析]({md})" if item["complexity"] else "暂无"
                 title = item.get("title", "看思路").replace("|", r"\|")
                 note = f"[{title}]({md})" if item["note"] else "暂无"
                 links = []
@@ -210,7 +209,7 @@ def build_indexes(root, chapters, entries):
     solutions = {key: group[0] if len(group) == 1 else {"methods": group}
                  for key, group in methods.items()}
     script = "const solutionFiles = " + json.dumps(solutions, ensure_ascii=False, indent=2) + ";\n"
-    version_solution_script(root / "docs", script)
+    version_script(root / "docs", "solutions.js", script)
     (archive / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (root / "docs/solutions.js").write_text(script, encoding="utf-8", newline="\n")
     print(f"已整理 {len(paths)} / {len(entries)} 条练习")

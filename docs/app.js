@@ -42,13 +42,16 @@ for (const ch of chapters) {
   for (const g of ch.sections) {
     for (const p of g.problems) {
       // 同一道题可以在不同章节练习不同解法
+      const key = g.id + '/' + p.id;
+      const hint = typeof hintsByTask !== 'undefined' && hintsByTask[key];
       tasks.push({
         ch,
         g,
         p,
-        key: g.id + '/' + p.id,
+        key,
+        hint,
         lc: p.id.startsWith('LC'),
-        text: [ch.title, g.id, g.title, p.id, p.title, p.focus].join(' ').toLowerCase()
+        text: [ch.title, g.id, g.title, p.id, p.title, hint?.first].join(' ').toLowerCase()
       });
     }
   }
@@ -325,13 +328,29 @@ function solutionSection(title, markdown = '') {
   return '<h3>' + rich(name) + '</h3>' + (content || unavailable);
 }
 
+function renderMath(body) {
+  if (!window.renderMathInElement || !window.katex) return;
+  renderMathInElement(body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '$', right: '$', display: false },
+      { left: '\\[', right: '\\]', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false,
+    trust: false
+  });
+}
+
 function showHint(t) {
+  const paragraph = text => text ? '<p>' + rich(text) + '</p>' : unavailable;
   show(
     t.p.id + ' · ' + t.p.title,
-    `<h3>提示一　从这里入手</h3><p>${rich(t.p.focus)}</p>
-    <details><summary>提示二　展开解题思路</summary><p>${rich(t.lc ? t.g.lcHint : t.g.lgHint)}</p></details>`,
+    `<h3>提示一　从这里入手</h3>${paragraph(t.hint?.first)}
+    <details><summary>提示二　展开解题思路</summary>${paragraph(t.hint?.second)}</details>`,
     'hints'
   );
+  renderMath($('details'));
 }
 
 function solutionBody(item) {
@@ -362,18 +381,7 @@ function showSolution(t) {
   function selectMethod(index) {
     const body = $('methodBody');
     body.innerHTML = solutionBody(methods[index]);
-    if (window.renderMathInElement && window.katex) {
-      renderMathInElement(body, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\[', right: '\\]', display: true },
-          { left: '\\(', right: '\\)', display: false }
-        ],
-        throwOnError: false,
-        trust: false
-      });
-    }
+    renderMath(body);
     $('modal').scrollTop = 0;
   }
   if (choices) $('choices').onclick = e => {

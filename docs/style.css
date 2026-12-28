@@ -1240,6 +1240,8 @@ h3 {
 }
 
 .hints p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin-top: 8px;
   font-size: 14px;
   line-height: 1.75;
@@ -1272,20 +1274,20 @@ h3 {
   color: white;
 }
 
-.answer .katex {
+:is(.answer, .hints) .katex {
   white-space: normal;
   overflow-wrap: normal;
   font-size: 1.1em;
 }
 
-.answer .katex-display {
+:is(.answer, .hints) .katex-display {
   margin: 0;
   padding: 0.4em 0;
   overflow-x: auto;
   overflow-y: hidden;
 }
 
-.answer .katex-display > .katex {
+:is(.answer, .hints) .katex-display > .katex {
   min-width: max-content;
   white-space: nowrap;
 }

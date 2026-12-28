@@ -1,9 +1,11 @@
-name: 同步题解到打卡页
+name: 同步提示和题解到打卡页
 
 on:
   push:
     branches: [main]
     paths:
+      - 'hints/**'
+      - 'tools/hints.py'
       - 'solutions/**'
       - 'docs/problems.js'
       - 'tools/solutions.py'
@@ -28,14 +30,15 @@ jobs:
         with:
           ref: main
 
-      - name: 生成题解索引和网页数据
+      - name: 生成提示、题解索引和网页数据
         run: |
+          python3 -B tools/hints.py
           python3 tools/solutions.py
-          git add -- solutions/README.md docs/solutions.js docs/index.html
+          git add -- hints/README.md docs/hints.js solutions/README.md docs/solutions.js docs/index.html
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m '同步题解索引和打卡页数据'
+            git commit -m '同步提示、题解索引和打卡页数据'
             git push origin HEAD:main
           fi
 
