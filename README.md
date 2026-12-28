@@ -15,7 +15,7 @@
 | [00 · 入门题](https://luohello.github.io/Kaoyan-Coding-List/#chapter-0) | [09 · 二分算法](https://luohello.github.io/Kaoyan-Coding-List/#chapter-9) |
 | [01 · 枚举与模拟](https://luohello.github.io/Kaoyan-Coding-List/#chapter-1) | [10 · 单调栈与单调队列](https://luohello.github.io/Kaoyan-Coding-List/#chapter-10) |
 | [02 · 位运算与基础数论](https://luohello.github.io/Kaoyan-Coding-List/#chapter-2) | [11 · 搜索算法](https://luohello.github.io/Kaoyan-Coding-List/#chapter-11) |
-| [03 · STL 常用容器](https://luohello.github.io/Kaoyan-Coding-List/#chapter-3) | [12 · 二叉树](https://luohello.github.io/Kaoyan-Coding-List/#chapter-12) |
+| [03 · STL 常用容器](https://luohello.github.io/Kaoyan-Coding-List/#chapter-3)（C++必做） | [12 · 二叉树](https://luohello.github.io/Kaoyan-Coding-List/#chapter-12) |
 | [04 · 排序与贪心](https://luohello.github.io/Kaoyan-Coding-List/#chapter-4) | [13 · 并查集与最小生成树](https://luohello.github.io/Kaoyan-Coding-List/#chapter-13) |
 | [05 · 动态规划](https://luohello.github.io/Kaoyan-Coding-List/#chapter-5) | [14 · 图的存储与遍历](https://luohello.github.io/Kaoyan-Coding-List/#chapter-14) |
 | [06 · 背包问题](https://luohello.github.io/Kaoyan-Coding-List/#chapter-6) | [15 · 最短路径](https://luohello.github.io/Kaoyan-Coding-List/#chapter-15) |
