@@ -158,5 +158,33 @@ const solutionFiles = {
     "files": [
       "01/1.3-U172045.md"
     ]
+  },
+  "1.4/LC 504": {
+    "note": "## 思路\n\n将负数转化为正数，统一处理逻辑，最后再把符号回加上去\n\n多多考虑边界情况：\n\n注意0的特殊性",
+    "complexity": "## 复杂度\n\n设 $k$ 为输入整数的绝对值用七进制表示时的位数。非零时，每轮对 $7$ 取余得到一位，再整除 $7$，共循环 $k$ 次，最后反转字符串也需要 $O(k)$ 时间。因此时间复杂度为 $O(k)$。输入为 $0$ 时直接返回，时间复杂度为 $O(1)$。（由 AI 根据代码分析）",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "class Solution {\npublic:\n    string convertToBase7(int num) {\n\n        //针对0单独讨论\n        if(num==0)return \"0\";\n        \n        //记录是否有符号\n        int flag=0;\n        string ans=\"\";\n        if(num<0)num=-num,flag=1;\n        while(num){\n            ans+='0'+num%7;\n            num/=7;\n        }\n\n        //由于最后我们的添加顺序是反的，所以还需要倒转顺序\n        ans+=flag?\"-\":\"\";\n        reverse(ans.begin(),ans.end());\n        return ans;\n    }\n};",
+        "path": "01/1.4-LC504.md"
+      }
+    ],
+    "files": [
+      "01/1.4-LC504.md"
+    ]
+  },
+  "1.4/P1143": {
+    "note": "## 思路\n\n对于这种未知进制的转换，化未知为已知，采用10进制作为中间桥梁，因为我们有10进制转其他进制的经验，写的会更加得心应手一些",
+    "complexity": "## 复杂度\n\n设输入有 $n$ 位，转换后的结果有 $m$ 位。`cv2ten` 从左到右扫描输入，耗时 $O(n)$。`ten2ans` 每次取余得到一位，生成并反转结果共耗时 $O(m)$。因此总时间复杂度为 $O(n+m)$。（由 AI 根据代码分析）",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "//依旧是找一个基准或者参照物做进制转换\n//例如我们最熟悉的10进制\n\n#include<bits/stdc++.h>\n#define ll long long\nusing namespace std;\nint start,target;\nstring num;\nint digit(char ch){\n    if(ch>='0'&&ch<='9')return ch-'0';//10以内\n    else return ch-'A'+10;//A-F\n}\nchar letter(ll x){\n    if(x<10)return x+'0';\n    else return 'A'+x-10;\n}//digit函数的逆应用\nll cv2ten(string s){\n    ll res=0;\n    for(auto &ch:s){\n        res=(res*start)+digit(ch);\n    }\n    return res;\n}\nstring ten2ans(ll x){\n    string res=\"\";\n    while(x){\n        res+=letter(x%target);\n        x/=target;\n    }\n    reverse(res.begin(),res.end());\n    return res;\n}\nint main(){\n    cin>>start;\n    cin>>num;\n    cin>>target;\n    \n    //函数化思想的重要性，大逻辑产分成小逻辑，再复杂的问题都不难\n    ll temnum=cv2ten(num);\n    // cout<<temnum<<endl;\n    cout<<ten2ans(temnum);\n}",
+        "path": "01/1.4-P1143.md"
+      }
+    ],
+    "files": [
+      "01/1.4-P1143.md"
+    ]
   }
 };
