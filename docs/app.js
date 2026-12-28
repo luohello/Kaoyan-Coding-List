@@ -358,7 +358,7 @@ function showHint(t) {
   show(
     t.p.id + ' · ' + t.p.title,
     `<h3>提示一　从这里入手</h3>${paragraph(t.hint?.first)}
-    <details><summary>提示二　展开解题思路</summary>${paragraph(t.hint?.second)}</details>`,
+    <details><summary>提示二　展开具体步骤</summary>${paragraph(t.hint?.second)}</details>`,
     'hints'
   );
   renderMath($('details'));
