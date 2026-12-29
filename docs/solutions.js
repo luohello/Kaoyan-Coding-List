@@ -248,5 +248,33 @@ const solutionFiles = {
         "title": "只遍历二进制中的 1"
       }
     ]
+  },
+  "2.2/LC 2413": {
+    "note": "## 思路\n\n前置数学知识：最大公约数以及最小公倍数。\n\n二级结论，假设两个正整数 $x,y$ 的最大公约数为 $d=\\gcd(x,y)$，最小公倍数为 $\\ell=\\operatorname{lcm}(x,y)$，则\n\n$$\nd\\cdot\\ell=x\\cdot y\n$$\n\n这个结论可以通过算术基本定理（唯一分解定理）证明，不过时间紧，只需要记住结论就行哩。\n\n这道题把 $x=2$、$y=n$ 代进去，要求的最小偶倍数就是\n\n$$\n\\operatorname{lcm}(2,n)=\\frac{2n}{\\gcd(2,n)}\n$$",
+    "complexity": "## 复杂度\n\n时间复杂度为 $O(1)$。因为其中一个数固定为 $2$，辗转相除时，第一次取余的结果最多为 $2$，整个过程最多取余 $3$ 次。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "class Solution {\n    int egcd(int a,int b){//求最大公约数\n        while(b){\n            int tem=a;\n            a=b;\n            b=tem%b;\n        }\n        return a;\n    }\n    int lcm(int a,int b){\n        return (a*b)/egcd(a,b);\n    }\npublic:\n    int smallestEvenMultiple(int n) {\n        return lcm(2,n);\n    }\n};",
+        "path": "02/2.2-LC2413.md"
+      }
+    ],
+    "files": [
+      "02/2.2-LC2413.md"
+    ]
+  },
+  "2.2/P1029": {
+    "note": "## 思路\n\n这道题比较有思维。\n\n这题是对同一节力扣题结论的一个巧妙应用，也即两个正整数的乘积等于它们的最大公约数乘以最小公倍数。\n\n$$\np\\cdot q=\\gcd(p,q)\\cdot\\operatorname{lcm}(p,q)\n$$\n\n注意，以上结论是针对两个数的，不能直接推广到三个或更多的数。\n\n一旦题目同时涉及到了最小公倍数和最大公约数这两个东西，很大概率考的就是以上二级结论。\n\n题目给了最大公约数 $x$ 和最小公倍数 $y$，因此我们要找的两个数满足 $pq=xy$。\n\n那么朴素思想就是，枚举两个乘积为 $xy$ 的数，看看是否符合题意。枚举较小的那个数，要从 $1$ 试到 $\\lfloor\\sqrt{xy}\\rfloor$。\n\n我们进一步优化，发现最大公约数这个条件还没用足。既然 $p,q$ 的最大公约数为 $x$，那么它们各自都含有一个因子 $x$。把这个因子提出来，剩下的两个数一定互质，否则原来的最大公约数就比 $x$ 大了。\n\n$$\np=xa,\\quad q=xb,\\quad \\gcd(a,b)=1\n$$\n\n从 $pq=xy$ 两边约去 $x^2$，就得到\n\n$$\nab=\\frac{pq}{x^2}=\\frac{xy}{x^2}=\\frac{y}{x}\n$$\n\n如果 $y$ 不能被 $x$ 整除，直接输出 $0$。否则令 $m=y/x$，现在只需要找出 $m$ 的所有互质因子对。\n\n枚举较小的因子 $a$，另一个因子就是 $b=m/a$。如果两数互质，交换顺序还能得到一组答案。只有 $a=b$ 时，交换前后是同一组，只算一次。\n\n比如 $x=3$、$y=60$，原本要试到 $\\lfloor\\sqrt{180}\\rfloor=13$，现在只要试到 $\\lfloor\\sqrt{20}\\rfloor=4$。因子对 $(2,10)$ 不互质，剩下 $(1,20)$ 和 $(4,5)$，算上交换顺序，一共 $4$ 组。",
+    "complexity": "## 复杂度\n\n若 $x$ 不能整除 $y$，时间复杂度为 $O(1)$。否则，枚举次数从原来的 $\\lfloor\\sqrt{xy}\\rfloor$ 降到了 $\\lfloor\\sqrt{m}\\rfloor$。只有找到因子时才需要用辗转相除法判断是否互质，每次至多花 $O(\\log(m+1))$ 时间，因此总时间复杂度的上界为 $O(\\sqrt{m}\\log(m+1))$。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "#include<bits/stdc++.h>\n#define maxn 100500\n#define ll long long\nusing namespace std;\nll x,y;\nint egcd(int a,int b){//求解两个数的最大公约数\n    while(b){\n        int tem=a;\n        a=b;\n        b=tem%b;\n    }\n    return a;\n}\nint main(){\n    cin>>x>>y;\n    ll pmulq=x*y;\n    //先找最大公约数d，得到两个数的因子之一为d\n    ll d=x;\n    d=d*d;//两个数相乘，乘积的因子为d*d\n    if(pmulq%d!=0){\n        cout<<0;\n        return 0;\n    }\n    pmulq/=d;\n    //去除这个因子之后，则为两数其他因子的乘积\n    //因此分成两部分因子的乘积，只需要枚举pmulq中的互质的两个因子即可\n    int ans=0;\n    for(int i=1;i*i<=pmulq;i++){\n        if(pmulq%i==0&&egcd(i,pmulq/i)==1){\n            ans++;\n            if(i*i!=pmulq)ans++;\n        }\n    }\n    cout<<ans;\n}",
+        "path": "02/2.2-P1029.md"
+      }
+    ],
+    "files": [
+      "02/2.2-P1029.md"
+    ]
   }
 };
