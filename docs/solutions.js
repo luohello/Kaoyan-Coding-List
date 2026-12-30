@@ -304,5 +304,33 @@ const solutionFiles = {
     "files": [
       "02/2.3-P5736.md"
     ]
+  },
+  "2.4/LC 50": {
+    "note": "## 思路\n\n为啥求 $a^b$ 可以加速？\n\n我们将 $b$ 换成二进制表示，假设 $b=5=(101)_2$\n\n那么\n\n$$\n\\begin{aligned}\n5 &= 1 \\times 4 + 0 \\times 2 + 1 \\times 1 \\\\\na^5 &= a^{(100)_2} \\cdot 1 \\cdot a^{(001)_2} \\\\\n    &= a^4 \\cdot a\n\\end{aligned}\n$$\n\n我们发现，如果能够直接按照这种二进制分解式的求解，可以快速算出对应的值\n\n我们发现，假设 $a=3$，那么 $a=3^{(001)_2}$\n\n第一次 $a\\gets a\\times a$，$a=3^{(010)_2}=3^2$\n\n第二次 $a\\gets a\\times a$，$a=3^{(100)_2}=3^4$，以此类推\n\n那么我们可以考虑使用循环模拟这种过程，当且仅当当前 $b$ 的对应的二进制位为 $1$ 时，我们乘上对应的 $a^{2^i}$（$i$ 从最低位的 $0$ 开始计数），否则乘上 $1$ 或者不做任何操作，进行下一次遍历。\n\nokok，我们接下来会发现，我们把一个 $O(b)$ 的操作时间复杂度降低成为了 $O(\\log b)$",
+    "complexity": "## 复杂度\n\n指数为负数时，先取绝对值，最后再对结果取倒数。每轮循环将指数右移一位，处理一个二进制位。$b\\ne 0$ 时共循环 $\\lfloor\\log_2 |b|\\rfloor+1$ 次，时间复杂度为 $O(\\log(|b|+1))$。$b=0$ 时直接返回 $1$，耗时 $O(1)$。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "class Solution {\n    double qpow(double a,long long b){//quickpow，快速幂\n    int flag=0;\n    if(b<0)b=-b,flag=1;//注意b可能是负数,同时不能直接将a置位1/a,可能导致误差放大，可以考虑最后再求解倒数\n\n    //完整的求解快速幂的算法\n    //<--------------------------------------->\n    double res=1.0;\n        while(b){\n            if(b&1)res*=a;//位运算，b对应的二进制位是否为1\n            a=(a*a);//第m+1次循环a的权重一定需要对应的a^(1<<(m))\n            b>>=1;\n        }\n    //<--------------------------------------->\n    if(flag)res=(1.0/res);\n    return res;\n    }\npublic:\n    double myPow(double x, int n) {\n        return qpow(x,n);\n    }\n};",
+        "path": "02/2.4-LC50.md"
+      }
+    ],
+    "files": [
+      "02/2.4-LC50.md"
+    ]
+  },
+  "2.4/P1226": {
+    "note": "## 思路\n\n注意很多时候指数运算都可能带模数，因此也需要学会 $a^b\\bmod p$\n\n其实就是每次运算时多一个模运算即可\n\n具体的证明如果同学学习了离散数学应该都会\n\n一个简单的证明：\n\n- 关于同余的性质：\n\n$$\nab \\equiv (a\\bmod p)(b\\bmod p) \\pmod p\n$$\n\n$$\n\\begin{aligned}\n&(ab)\\bmod p \\\\\n&= \\bigl((a\\bmod p)(b\\bmod p)\\bigr)\\bmod p\n\\end{aligned}\n$$",
+    "complexity": "## 复杂度\n\n每轮循环把指数 $b$ 右移一位，最多进行两次乘法和两次取模。$b>0$ 时共循环 $\\lfloor\\log_2 b\\rfloor+1$ 次，时间复杂度为 $O(\\log(b+1))$。$b=0$ 时不进入循环，耗时 $O(1)$。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "#include<bits/stdc++.h>\n#define ll long long\nusing namespace std;\nll qpow(ll a,ll b,ll p){\n    ll res=1;\n    while(b){\n        //不同以下：------------------<\n        if(b&1)res=(res*a)%p;\n        a=(a*a)%p;\n        //不同以上：------------------<\n        b>>=1;\n    }\n    return res;\n}\nll a,b,p;\nint main(){\n    cin>>a>>b>>p;\n    cout<<a<<\"^\"<<b<<\" mod \"<<p<<\"=\"<<qpow(a,b,p);\n}",
+        "path": "02/2.4-P1226.md"
+      }
+    ],
+    "files": [
+      "02/2.4-P1226.md"
+    ]
   }
 };
