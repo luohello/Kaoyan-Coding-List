@@ -100,7 +100,8 @@ const chapters = [
           {
             "id": "U172045",
             "title": "计算星期几",
-            "url": "https://www.luogu.com.cn/problem/U172045"
+            "url": "https://www.luogu.com.cn/problem/U172045",
+            "estimatedGrade": 2
           }
         ]
       },
@@ -507,7 +508,8 @@ const chapters = [
           {
             "id": "T493246",
             "title": "最长公共子串",
-            "url": "https://www.luogu.com.cn/problem/T493246"
+            "url": "https://www.luogu.com.cn/problem/T493246",
+            "estimatedGrade": 1
           }
         ]
       },
