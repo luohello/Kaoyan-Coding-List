@@ -578,7 +578,7 @@ $('ratingHelp').onclick = () => {
 
 // 两张图共用章节顺序和分页，按题单中的练习条目统计，不受打卡和筛选影响。
 function chapterRatings() {
-  return chapters.filter(ch => ch.number > 0).map(ch => {
+  return chapters.map(ch => {
     const rows = tasks.filter(t => t.ch === ch && Number.isFinite(t.difficulty.score));
     const counts = bands.map(b => rows.filter(t => t.difficulty.band === b.key).length);
     const total = rows.reduce((sum, t) => sum + t.difficulty.score, 0);
@@ -607,7 +607,7 @@ function openCharts() {
   }
   show($('difficultyCharts').textContent.trim(), `
     <div class="chartTools">
-      <span>第 1–${data.at(-1).number} 章 · ${count} 条练习</span>
+      <span>第 ${data[0].number}–${data.at(-1).number} 章 · ${count} 条练习</span>
       <div id="chartPages" hidden>
         <button type="button" id="chartPrev" aria-label="上一组章节">‹</button>
         <span id="chartRange"></span>
