@@ -6,7 +6,7 @@
 <title>复试机考 · 刷题工作台</title>
 <meta name="description" content="给零基础考研党的 127 条机考练习。力扣练算法，洛谷练标准输入输出。">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
-<link rel="stylesheet" href="style.css?v=6c280b018d35">
+<link rel="stylesheet" href="style.css?v=ee032c3b492e">
 <script defer src="problems.js?v=8a155773a964"></script>
 <script defer src="luogu-stats.js?v=6a6854c87736"></script>
 <script defer src="hints.js?v=c40bee59e0e6"></script>
@@ -16,7 +16,7 @@
 <script defer src="art-topics.js"></script>
 <script defer src="vendor/katex/katex.min.js"></script>
 <script defer src="vendor/katex/auto-render.min.js"></script>
-<script defer src="app.js?v=4c66e908f1a2"></script>
+<script defer src="app.js?v=4ae4cdc4753d"></script>
 </head>
 <body>
 <div class="layout">
@@ -58,6 +58,9 @@
       <div id="filters" role="group" aria-label="按难度分筛选"></div>
       <div id="bar">
         <button type="button" id="ratingHelp" aria-haspopup="dialog">评分说明</button>
+        <button type="button" id="difficultyCharts" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V4m5 12V8" stroke-width="2.4"/></svg>评分分布统计
+        </button>
         <span id="result"></span>
         <label><input type="checkbox" id="todo">只看未完成</label>
       </div>

@@ -645,9 +645,24 @@ main {
 #bar {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
+  white-space: nowrap;
   font-size: 13.5px;
   color: var(--muted);
+}
+
+#difficultyCharts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ac);
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+#difficultyCharts:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 #ratingHelp {
@@ -1163,6 +1178,217 @@ dialog::backdrop {
 
 #details {
   padding: 20px 22px 24px;
+}
+
+/* 两张统计图使用相同的横轴和章号。 */
+.chartView {
+  max-height: 94dvh;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartTools,
+.chartView figcaption,
+#chapterReadout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#chartPages:not([hidden]),
+.legend,
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#chartPages button {
+  width: 32px;
+  height: 32px;
+  font: 22px/1 var(--sans);
+  color: var(--ac);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+}
+
+#chartPages button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+#chartPages button:enabled:hover {
+  background: var(--surface-soft);
+}
+
+.chartView figure {
+  margin: 14px 0 0;
+}
+
+.chartView figure + figure {
+  margin-top: 25px;
+}
+
+.chartView h3 {
+  font-size: 15px;
+}
+
+.legend {
+  gap: 14px;
+  font-size: 12.5px;
+}
+
+.chartView .l0 { color: var(--l0); }
+.chartView .l1 { color: #326ca6; }
+.chartView .l2 { color: #b06414; }
+.chartView .l3 { color: #b94350; }
+
+.swatch::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.plot {
+  position: relative;
+  margin: 18px 0 0 42px;
+  padding-bottom: 26px;
+}
+
+.columns {
+  display: flex;
+  height: clamp(180px, 23vh, 216px);
+  background: linear-gradient(var(--edge-soft) 1px, transparent 1px) 0 0 / 100% 25%;
+  border-bottom: 1px solid #b9c9c1;
+}
+
+#averages .columns {
+  height: clamp(132px, 19vh, 186px);
+}
+
+#averages {
+  margin-top: 26px;
+}
+
+.scale {
+  position: absolute;
+  inset: 0 100% 26px auto;
+  width: 42px;
+}
+
+.scale span,
+.chapterTick,
+.scale small {
+  position: absolute;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.scale span {
+  right: 9px;
+  transform: translateY(50%);
+}
+
+.scale small,
+.chapterTick {
+  top: calc(100% + 5px);
+  line-height: 20px;
+}
+
+.scale small {
+  right: 9px;
+}
+
+.columns button {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column-reverse;
+  align-items: center;
+  min-width: 0;
+  outline-offset: -1px;
+}
+
+.columns button[aria-pressed="true"] {
+  background: rgba(18, 97, 73, .065);
+}
+
+.chapterTick {
+  width: 28px;
+  border-radius: 5px;
+}
+
+[aria-pressed="true"] .chapterTick {
+  background: var(--pine);
+  color: white;
+  font-weight: 600;
+}
+
+.block,
+.meanBar {
+  width: min(60%, 38px);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  line-height: 1;
+  background: currentColor;
+}
+
+.block b {
+  color: white;
+  font-weight: 600;
+}
+
+.block:nth-last-child(2),
+.meanBar {
+  border-radius: 4px 4px 0 0;
+}
+
+.meanBar {
+  position: relative;
+  color: #338567;
+}
+
+[aria-pressed="true"] .meanBar {
+  color: var(--pine);
+}
+
+.meanBar b {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  color: var(--ink-soft);
+}
+
+#chapterReadout {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--pine);
+}
+
+@media (max-height: 790px), (max-width: 380px) {
+  .chartView .dialogHead {
+    padding-block: 10px;
+  }
+
+  .chartView figure,
+  .chartView figure + figure {
+    margin-top: 12px;
+  }
+
+  .columns {
+    height: 169px;
+  }
+
+  #averages .columns {
+    height: 126px;
+  }
 }
 
 .caption {
@@ -1728,7 +1954,51 @@ h3 {
   #bar {
     width: 100%;
     justify-content: space-between;
-    font-size: 13px;
+    font-size: clamp(11px, 3.5vw, 13px);
+    gap: 5px;
+  }
+
+  #bar label {
+    gap: 4px;
+  }
+
+  .chartView #details {
+    padding: 10px 12px 14px;
+  }
+
+  .chartView figcaption,
+  .chartTools,
+  #chapterReadout {
+    font-size: 12px;
+  }
+
+  .chartView h3 {
+    font-size: 14px;
+  }
+
+  .legend {
+    width: 100%;
+    justify-content: space-between;
+    font-size: clamp(10px, 3.1vw, 12px);
+    gap: 3px;
+  }
+
+  .swatch {
+    gap: 3px;
+  }
+
+  .plot {
+    margin-left: 36px;
+  }
+
+  .scale span,
+  .scale small {
+    right: 6px;
+    font-size: 11px;
+  }
+
+  #chapterReadout {
+    padding: 9px 10px;
   }
 
   .chapter h1 {
@@ -1836,6 +2106,19 @@ h3 {
 }
 
 @media (max-width: 380px) {
+  #difficultyCharts svg {
+    display: none;
+  }
+
+  .chartTools {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  #chartPages:not([hidden]) {
+    gap: 3px;
+  }
+
   #stats {
     gap: 6px;
   }

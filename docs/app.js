@@ -74,7 +74,7 @@ function difficulty(p) {
       ? ` · 通过率 ${adjustment.data.rate.toFixed(2)}% · 同档百分位 ${(adjustment.percentile * 100).toFixed(1)}% · 详见评分说明`
       : ' · 暂用档位基础分';
   }
-  return { band, text: String(score), source, adjustment };
+  return { score, band, text: String(score), source, adjustment };
 }
 
 function scoreLabel({ band, text, source }) {
@@ -563,6 +563,117 @@ $('ratingHelp').onclick = () => {
   }
   renderMath($('details'));
 };
+
+// 两张图共用章节顺序和分页，按题单中的练习条目统计，不受打卡和筛选影响。
+function chapterRatings() {
+  return chapters.filter(ch => ch.number > 0).map(ch => {
+    const rows = tasks.filter(t => t.ch === ch && Number.isFinite(t.difficulty.score));
+    const counts = bands.map(b => rows.filter(t => t.difficulty.band === b.key).length);
+    const total = rows.reduce((sum, t) => sum + t.difficulty.score, 0);
+    return { number: ch.number, title: ch.title, counts, count: rows.length, mean: rows.length ? total / rows.length : null };
+  });
+}
+
+function openCharts() {
+  const data = chapterRatings();
+  const count = data.reduce((sum, c) => sum + c.count, 0);
+  const countStep = Math.max(1, Math.ceil(Math.max(...data.map(c => c.count)) / 4));
+  const meanStep = Math.max(1, Math.ceil(Math.max(...data.map(c => c.mean)) / 4 / 100)) * 100;
+  const legend = bands.map(b => `<span class="swatch ${b.key}">${esc(b.label)}</span>`).join('');
+  const ticks = step => [0, 1, 2, 3, 4].map(i =>
+    `<span style="bottom:${i * 25}%">${i * step}</span>`).join('');
+  const plot = (id, step) => `
+    <div class="plot" id="${id}">
+      <div class="scale" aria-hidden="true">${ticks(step)}<small>章</small></div>
+      <div class="columns"></div>
+    </div>`;
+  show('评分分布统计', `
+    <div class="chartTools">
+      <span>第 1–${data.at(-1).number} 章 · ${count} 条练习</span>
+      <div id="chartPages" hidden>
+        <button type="button" id="chartPrev" aria-label="上一组章节">‹</button>
+        <span id="chartRange"></span>
+        <button type="button" id="chartNext" aria-label="下一组章节">›</button>
+      </div>
+    </div>
+    <figure>
+      <figcaption><h3>各难度段题量（题）</h3><div class="legend">${legend}</div></figcaption>
+      ${plot('distribution', countStep)}
+    </figure>
+    <figure>
+      <figcaption><h3>平均难度分</h3><span>章内所有练习的算术平均数</span></figcaption>
+      ${plot('averages', meanStep)}
+    </figure>
+    <div id="chapterReadout" aria-live="polite"></div>`, 'wide chartView');
+
+  const dist = $('distribution').querySelector('.columns');
+  const avg = $('averages').querySelector('.columns');
+  let selected = Math.max(0, data.findIndex(ch => ch.number === section));
+  let pageCount = 0;
+  const pageFor = index => Math.floor(index * pageCount / data.length);
+  const pageStart = page => Math.ceil(page * data.length / pageCount);
+  const meanLabel = c => c.mean == null ? '—' : Math.round(c.mean * 10) / 10;
+  function highlight(index) {
+    selected = index;
+    const ch = data[index];
+    for (const el of $('details').querySelectorAll('[data-col]')) {
+      el.setAttribute('aria-pressed', Number(el.dataset.col) === index);
+    }
+    $('chapterReadout').innerHTML = `<b>第 ${ch.number} 章　${esc(ch.title)}</b>
+      <span>${ch.count} 题　·　平均 ${meanLabel(ch)} 分</span>`;
+  }
+
+  function draw() {
+    const page = pageFor(selected);
+    const start = pageStart(page);
+    const visible = data.slice(start, pageStart(page + 1));
+    $('chartPages').hidden = pageCount === 1;
+    $('chartPrev').disabled = page === 0;
+    $('chartNext').disabled = page === pageCount - 1;
+    $('chartRange').textContent = `第 ${visible[0].number}–${visible.at(-1).number} 章`;
+    const column = (ch, i, label, body) => `
+      <button type="button" data-col="${start + i}" aria-label="第 ${ch.number} 章 ${esc(ch.title)}，${esc(label)}">
+        ${body}<span class="chapterTick">${ch.number}</span>
+      </button>`;
+    dist.innerHTML = visible.map((ch, i) => {
+      const label = bands.map((b, j) => `${b.label} 分 ${ch.counts[j]} 题`).join('，');
+      const stack = ch.counts.map((n, j) => n ?
+        `<span class="block ${bands[j].key}" style="height:${100 * n / (4 * countStep)}%"><b>${n}</b></span>` : '').join('');
+      return column(ch, i, label, stack);
+    }).join('');
+    avg.innerHTML = visible.map((ch, i) => column(ch, i, `平均难度分 ${meanLabel(ch)}`,
+      `<span class="meanBar" style="height:${100 * ch.mean / (4 * meanStep)}%"><b>${meanLabel(ch)}</b></span>`
+    )).join('');
+    highlight(selected);
+  }
+  for (const chart of [dist, avg]) {
+    const choose = e => {
+      const col = e.target.closest('[data-col]');
+      if (col && Number(col.dataset.col) !== selected) highlight(Number(col.dataset.col));
+    };
+    chart.onclick = chart.onfocusin = choose;
+    chart.onpointermove = e => { if (e.pointerType === 'mouse') choose(e); };
+  }
+  function turn(direction) {
+    selected = pageStart(pageFor(selected) + direction);
+    draw();
+  }
+  $('chartPrev').onclick = () => turn(-1);
+  $('chartNext').onclick = () => turn(1);
+  // 保证分数和章号不重叠，窄屏尽量均分各页。
+  const resize = () => {
+    const capacity = Math.max(1, Math.floor(dist.clientWidth / 48));
+    const pages = Math.ceil(data.length / capacity);
+    if (pages === pageCount) return;
+    pageCount = pages;
+    draw();
+  };
+  resize();
+  const observer = new ResizeObserver(resize);
+  observer.observe(dist);
+  $('modal').addEventListener('close', () => observer.disconnect(), { once: true });
+}
+$('difficultyCharts').onclick = openCharts;
 $('close').onclick = () => $('modal').close();
 $('modal').onclick = e => {
   const box = $('modal').getBoundingClientRect();
