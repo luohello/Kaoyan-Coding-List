@@ -194,10 +194,10 @@ const chapters = [
         "title": "快速幂",
         "problems": [
           {
-            "id": "LC 1922",
-            "title": "统计好数字的数目",
-            "url": "https://leetcode.cn/problems/count-good-numbers/",
-            "rating": 1675
+            "id": "LC 50",
+            "title": "Pow(x, n)",
+            "url": "https://leetcode.cn/problems/powx-n/",
+            "estimatedRating": 1800
           },
           {
             "id": "P1226",

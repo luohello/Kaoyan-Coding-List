@@ -55,7 +55,7 @@
 | 2.2 最大公约数与最小公倍数 | [P1029 最大公约数和最小公倍数问题](02/P1029.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1029.md) |
 | 2.3 质数判定 | [LC 2614 对角线上的质数](02/LC2614.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC2614.md) |
 | 2.3 质数判定 | [P5736 质数筛](02/P5736.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P5736.md) |
-| 2.4 快速幂 | [LC 1922 统计好数字的数目](02/LC1922.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC1922.md) |
+| 2.4 快速幂 | [LC 50 Pow(x, n)](02/LC50.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC50.md) |
 | 2.4 快速幂 | [P1226 快速幂](02/P1226.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1226.md) |
 | 2.5 矩阵快速幂 | [LC 509 斐波那契数](02/LC509.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC509.md) |
 | 2.5 矩阵快速幂 | [P1962 斐波那契数列](02/P1962.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1962.md) |
