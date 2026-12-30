@@ -276,5 +276,33 @@ const solutionFiles = {
     "files": [
       "02/2.2-P1029.md"
     ]
+  },
+  "2.3/LC 2614": {
+    "note": "## 思路\n\n主要考察质数的快速判断方法，一种经典的方法是因子具有成对的特性，一个小于等于 $\\sqrt{x}$ 的x的因子一定有对应的大于等于 $\\sqrt{x}$ 的因子，因此枚举时间下降到 $\\sqrt{x}$",
+    "complexity": "## 复杂度\n\n设矩阵边长为 $n$，两条对角线上的最大值为 $M$。每条对角线各遍历 $n$ 个数，判断一个数 $x$ 是否为质数，最多试除到 $\\lfloor\\sqrt{x}\\rfloor$。因此最坏时间复杂度为 $O(n\\sqrt{M})$。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "class Solution {\n    bool isprime(int x){//O(sqrt(x))时间复杂度判断指数，适合判断函数使用比较少的情况\n        if(x==1)return false;//注意特判\n        for(int i=2;i*i<=x;i++){\n            if(x%i==0)return false;\n        }\n        return true;\n    }\npublic:\n    int diagonalPrime(vector<vector<int>>& nums) {\n        int n=nums.size();\n        int ans=0;\n        for(int i=0;i<n;i++){\n            if(isprime(nums[i][i]))ans=max(ans,nums[i][i]);\n        }\n        for(int i=0;i<n;i++){\n            if(isprime(nums[i][n-i-1]))ans=max(ans,nums[i][n-i-1]);\n        }\n        return ans;\n    }\n};",
+        "path": "02/2.3-LC2614.md"
+      }
+    ],
+    "files": [
+      "02/2.3-LC2614.md"
+    ]
+  },
+  "2.3/P5736": {
+    "note": "## 思路\n\n1. 这题的数据范围不大，可以复用第一题的判定思想，直接遍历所有的 $a_i$ 进行单独的质数判定，不会超时\n\n2. 如果学有余力，可以学习**线性质数筛**的做法，可以在这种固定数据范围的情况下大幅降低时间复杂度\n\n思想，借助了唯一分解定理，即任意大于 $1$ 的正整数都能分解为有限个质数的乘积，用质数挑出合数。能够在 $O(N)$ 的时间复杂度下对质数进行判定\n\n在完成了 $1\\sim N$ 的数据判定之后，我们会得到 `vis` 数组，也即 $1\\sim N$ 每个数是否为质数的一个判定，之后只需要 $O(1)$ 判定所求数是否为质数即可\n\n#### 线性筛证明（学有余力可看，可以直接记忆模板）：\n\n设一合数 $C$（要筛掉）的最小质因数是 $p_1$，令 $B=C/p_1$（$C=B\\times p_1$），则 $B$ 的最小质因数不小于 $p_1$（否则 $C$ 也有这个更小因子）。那么当外层枚举到 $i=B$ 时，我们将会从小到大枚举各个质数；因为 $i=B$ 的最小质因数不小于 $p_1$，所以 $i$ 在质数枚举至 $p_1$ 之前一定不会 `break`，这回，$C$ 一定会被 $B\\times p_1$ 删去。\n\n核心：亲爱的 $B$ 的最小质因数必不小于 $p_1$。\n\n代码模板：\n\n```cpp\n    for(int i=2;i<=n;i++)\n    {\n        if(!vis[i])p[++cnt]=i;//非合数，则为质数\n        for(int j=1;i*p[j]<=n&&j<=cnt;j++)\n        {\n            vis[i*p[j]]=1;//i代表B,p[j]代表最小质因数\n            if(i%p[j]==0)break;//p[j] 是 i 的最小质因数，此时停止枚举\n            //原理为一个合数由一个最小质因子与另一个较大的数相乘得到\n            //若i为p[j]的倍数，则说明i的最小的质因数一定小于等于p[j],因此之后的质数p[j]不再是i*p[j]将要去筛除的合数的最小质因子\n            //这样一定能避免重复，因为由\"最小质因子x另一个数\"的形式唯一\n            //去掉 break 后，同一个合数可能被重复标记，无法保证线性时间\n        }\n    }\n```",
+    "complexity": "## 复杂度\n\n设输入有 $n$ 个数，筛选上限为 $N$，本题代码取 $N=10^5$。\n\n逐个试除时，每个数最多试除到 $\\lfloor\\sqrt{a_i}\\rfloor$，最坏时间复杂度为 $O(n\\sqrt{N})$。\n\n代码使用线性筛。每个合数只会被它的最小质因数筛掉一次，预处理需要 $O(N)$ 时间。之后每个数查一次表，耗时 $O(1)$，总时间复杂度为 $O(N+n)$。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "#include<bits/stdc++.h>\n#define maxn 100500\nusing namespace std;\nint n;\n\n//欧拉线性筛\nint N=100000;//范围可根据题目要求进行调节\nint p[maxn],idx=0;//p[1] 到 p[idx] 存储已找到的质数，idx 是质数个数\nint vis[maxn];//vis[i]=1代表是非质数（如合数和1），否则是质数\nvoid euler(void){//O(N)的时间内筛选所有的1~n内所有的质数\n    vis[1]=1;\n    for(int i=2;i<=N;i++)vis[i]=0;\n    for(int i=2;i<=N;i++){\n        if(!vis[i])p[++idx]=i;\n        for(int j=1;i*p[j]<=N&&j<=idx;j++){\n            vis[i*p[j]]=1;\n            if(i%p[j]==0)break;\n        }\n    }\n}\nint main(){\n    cin>>n;\n    euler();\n    while(n--){\n        int a;\n        cin>>a;\n        if(!vis[a])cout<<a<<\" \";//如果不是合数，则为质数，直接输出，不占多余空间\n    }\n}",
+        "path": "02/2.3-P5736.md"
+      }
+    ],
+    "files": [
+      "02/2.3-P5736.md"
+    ]
   }
 };

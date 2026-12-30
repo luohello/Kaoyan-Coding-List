@@ -378,11 +378,23 @@ function solutionSection(title, markdown = '') {
   const hasTitle = heading && heading[1].startsWith(title);
   const body = hasTitle ? text.slice(heading[0].length).trim() : text;
   const name = hasTitle && body ? heading[1] : title;
-  const content = body.split(/\n{2,}|\n(?=#{1,6} )/).filter(Boolean).map(block => {
-    const h = block.match(/^#{1,6} +([^\n]+)\n?/);
-    const b = h ? block.slice(h[0].length) : block;
-    return (h ? '<h3>' + rich(h[1]) + '</h3>' : '') + (b ? '<p>' + rich(b) + '</p>' : '');
-  }).join('');
+  function paragraphs(part) {
+    return part.trim().split(/\n{2,}|\n(?=#{1,6} )/).filter(Boolean).map(block => {
+      const h = block.match(/^#{1,6} +([^\n]+)\n?/);
+      const b = h ? block.slice(h[0].length) : block;
+      const prose = rich(b).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      return (h ? '<h3>' + rich(h[1]) + '</h3>' : '') + (b ? '<p>' + prose + '</p>' : '');
+    }).join('');
+  }
+  // 先取出思路中的代码模板，保留缩进和空行，避免按段落或公式解析。
+  let content = '';
+  let offset = 0;
+  for (const block of body.matchAll(/^```([^\n`]*)\n([\s\S]*?)^```[ \t]*$/gm)) {
+    content += paragraphs(body.slice(offset, block.index));
+    content += snippet(block[2].replace(/\n$/, ''), /^(c|cpp|cc|cxx|c\+\+)$/i.test(block[1].trim()));
+    offset = block.index + block[0].length;
+  }
+  content += paragraphs(body.slice(offset));
   return '<h3>' + rich(name) + '</h3>' + (content || unavailable);
 }
 
