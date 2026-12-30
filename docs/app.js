@@ -36,6 +36,31 @@ let mode = 'all';
 let section = -1;
 let done = new Set();
 
+const grades = ['入门', '普及-', '普及', '普及+/提高-'];
+const luoguScore = grade => Math.round(900.06 + 317.16 * grade);
+const bands = [
+  { min: 0, label: '<1400', key: 'l0' },
+  { min: 1400, label: '1400–1699', key: 'l1' },
+  { min: 1700, label: '1700–1999', key: 'l2' },
+  { min: 2000, label: '≥2000', key: 'l3' }
+];
+$('filters').innerHTML = [{ label: '全部分数', key: 'all' }, ...bands, { label: '待定', key: 'pending' }]
+  .map(b => `<button type="button" data-mode="${b.key}">${esc(b.label)}</button>`).join('');
+
+function difficulty(p) {
+  const grade = grades[p.luoguGrade - 1];
+  const score = grade ? luoguScore(p.luoguGrade) : p.rating ?? p.estimatedRating;
+  if (score == null) return { band: 'pending', text: '待定', source: '暂无公开评分依据' };
+  const band = bands.filter(b => score >= b.min).pop().key;
+  const text = (p.rating == null ? '≈' : '') + score;
+  const source = grade ? `洛谷「${grade}」换算分`
+    : p.rating == null ? '按力扣难度和历史通过率估算' : 'Zerotrac 力扣竞赛题评分';
+  return { band, text, source };
+}
+
+function scoreLabel({ band, text, source }) {
+  return `<span class="level ${band}" title="${esc(source)}" aria-label="难度分 ${text}，${esc(source)}">${text}</span>`;
+}
 
 const tasks = [];
 for (const ch of chapters) {
@@ -50,6 +75,7 @@ for (const ch of chapters) {
         p,
         key,
         hint,
+        difficulty: difficulty(p),
         lc: p.id.startsWith('LC'),
         text: [ch.title, g.id, g.title, p.id, p.title, hint?.first].join(' ').toLowerCase()
       });
@@ -156,7 +182,7 @@ function tile(t) {
   return `<div class="task ${checked ? 'done' : ''}">
     <input type="checkbox" data-key="${esc(key)}" aria-label="完成 ${esc(p.id)} ${esc(p.title)}" ${checked ? 'checked' : ''}>
     <div class="task-body">
-      <div class="meta"><b class="${lc ? 'lc' : 'lg'}">${lc ? '力扣' : '洛谷'}</b>${esc(p.id)}<span class="level l${['简单', '中等', '困难'].indexOf(p.level)}">${esc(p.level)}</span></div>
+      <div class="meta"><b class="${lc ? 'lc' : 'lg'}">${lc ? '力扣' : '洛谷'}</b>${esc(p.id)}${scoreLabel(t.difficulty)}</div>
       <strong><a target="_blank" rel="noopener" href="${esc(p.url)}">${esc(p.title)}</a></strong>
     </div>
     <div class="actions">
@@ -234,7 +260,7 @@ function openPractice(button) {
   <div class="fg">
     <div class="kicker"><b></b><span>${esc(g.id)}　${esc(g.title)}</span></div>
     <div class="big">${esc(p.title)}</div>
-    <div class="sub">${source}　${esc(p.id)}　·　${esc(p.level)}</div>
+    <div class="sub">${source}　${esc(p.id)}　·　难度 ${scoreLabel(t.difficulty)}</div>
     <div class="go">
       <a href="${esc(p.url)}" target="_blank" rel="noopener">去${source}做题　↗</a>
       <button type="button" id="mark"></button>
@@ -269,13 +295,13 @@ function openPractice(button) {
 }
 
 function render() {
-  const pool = tasks.filter(t => mode === 'all' || t.p.level === mode);
+  const pool = tasks.filter(t => mode === 'all' || t.difficulty.band === mode);
   const q = $('search').value.trim().toLowerCase();
   const baseVisible = pool.filter(t => (section === -1 || t.ch.number === section) && (!q || t.text.includes(q)));
   const visible = $('todo').checked ? baseVisible.filter(t => !done.has(t.key)) : baseVisible;
   for (const b of $('filters').children) b.setAttribute('aria-pressed', b.dataset.mode === mode);
   for (const b of $('nav').children) b.setAttribute('aria-pressed', Number(b.dataset.ch) === section);
-  $('result').textContent = (mode === 'all' ? '全部练习' : mode) + '  ·  ' + visible.length + ' 条';
+  $('result').textContent = `共 ${visible.length} 条`;
   const emptyHtml = $('todo').checked && baseVisible.length > 0
     ? '<div class="empty">当前筛选下的练习已全部完成。<button type="button" id="showAll">查看已完成</button></div>'
     : '<div class="empty">当前筛选下没有练习。<button type="button" id="reset">显示全部练习</button></div>';
@@ -467,6 +493,20 @@ $('content').onclick = e => {
 };
 
 $('templates').onclick = openTemplates;
+$('ratingHelp').onclick = () => {
+  const examples = grades.map((name, i) =>
+    `<div><span>${name}</span><b>≈${luoguScore(i + 1)}</b></div>`).join('');
+  show('难度分怎么算？', `
+    <p>分数越高，题目通常越难。带「≈」的是估算分，分数相近时，先挑你想练的知识点就好。</p>
+    <h3>力扣</h3>
+    <p>有竞赛评分的题沿用 <a href="https://zerotrac.github.io/leetcode_problem_rating/#/" target="_blank" rel="noopener">Zerotrac</a> 的分数。其余题按官方难度和<a href="https://huggingface.co/datasets/kaysss/leetcode-problem-detailed" target="_blank" rel="noopener">历史通过率</a>分组，参考同组竞赛题的评分中位数。</p>
+    <h3>洛谷</h3>
+    <p>我们选了 32 组解题目标相同的跨站题，用力扣竞赛分和<a href="https://help.luogu.com.cn/manual/luogu/problem/difficulty" target="_blank" rel="noopener">洛谷难度档位</a>拟合出下面的公式。洛谷从入门起按 1、2、3、4 编号，换算后四舍五入到整数。</p>
+    <div class="ratingFormula">$$\\boxed{D_{\\mathrm{LC}}\\approx 900.06+317.16L_{\\mathrm{LG}}}$$</div>
+    <div class="ratingExamples">${examples}</div>
+    <p>前四档的 29 组题分组验证后，平均相差约 170 分。缺少公开档位的题标为「待定」。</p>`, 'hints ratingInfo');
+  renderMath($('details'));
+};
 $('close').onclick = () => $('modal').close();
 $('modal').onclick = e => {
   const box = $('modal').getBoundingClientRect();

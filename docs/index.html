@@ -6,8 +6,8 @@
 <title>复试机考 · 刷题工作台</title>
 <meta name="description" content="给零基础考研党的 127 条机考练习。力扣练算法，洛谷练标准输入输出。">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
-<link rel="stylesheet" href="style.css?v=18a8212ba853">
-<script defer src="problems.js?v=aeb2cb4ef8fb"></script>
+<link rel="stylesheet" href="style.css?v=b6287a2472c5">
+<script defer src="problems.js?v=dfc56a310d2d"></script>
 <script defer src="hints.js?v=c40bee59e0e6"></script>
 <script defer src="examples.js"></script>
 <script defer src="solutions.js?v=64ce4fc82d6a"></script>
@@ -15,7 +15,7 @@
 <script defer src="art-topics.js"></script>
 <script defer src="vendor/katex/katex.min.js"></script>
 <script defer src="vendor/katex/auto-render.min.js"></script>
-<script defer src="app.js?v=d0ea1553a621"></script>
+<script defer src="app.js?v=e0f407b3928f"></script>
 </head>
 <body>
 <div class="layout">
@@ -54,16 +54,15 @@
       <select id="jump" aria-label="跳转到章节"></select>
     </div>
     <div class="toolbar">
-      <div id="filters" role="group" aria-label="题目难度">
-        <button type="button" data-mode="all">全部难度</button><button type="button" data-mode="简单">简单</button><button type="button" data-mode="中等">中等</button><button type="button" data-mode="困难">困难</button>
-      </div>
+      <div id="filters" role="group" aria-label="按难度分筛选"></div>
       <div id="bar">
+        <button type="button" id="ratingHelp" aria-haspopup="dialog">评分说明</button>
         <span id="result"></span>
         <label><input type="checkbox" id="todo">只看未完成</label>
       </div>
     </div>
     <div id="content"></div>
-    <footer>力扣沿用原题难度。洛谷入门对应简单，普及- 至普及+/提高- 对应中等，提高及以上对应困难。<br>打卡只保存在当前浏览器，清除网站数据会丢失进度。</footer>
+    <footer>难度分越高，题目通常越难。「≈」表示估算分，具体算法见「评分说明」。<br>打卡只保存在当前浏览器，清除网站数据会丢失进度。</footer>
   </main>
 </div>
 <dialog id="modal" aria-labelledby="dialogTitle">

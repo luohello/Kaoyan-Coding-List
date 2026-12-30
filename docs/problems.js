@@ -11,13 +11,13 @@ const chapters = [
             "id": "LC 2235",
             "title": "两整数相加",
             "url": "https://leetcode.cn/problems/add-two-integers/",
-            "level": "简单"
+            "estimatedRating": 1200
           },
           {
             "id": "P1001",
             "title": "A+B Problem",
             "url": "https://www.luogu.com.cn/problem/P1001",
-            "level": "简单"
+            "luoguGrade": 1
           }
         ]
       },
@@ -29,7 +29,7 @@ const chapters = [
             "id": "P5706",
             "title": "再分肥宅水",
             "url": "https://www.luogu.com.cn/problem/P5706",
-            "level": "简单"
+            "luoguGrade": 1
           }
         ]
       },
@@ -41,7 +41,7 @@ const chapters = [
             "id": "P5015",
             "title": "标题统计",
             "url": "https://www.luogu.com.cn/problem/P5015",
-            "level": "简单"
+            "luoguGrade": 1
           }
         ]
       }
@@ -59,13 +59,13 @@ const chapters = [
             "id": "LC 2094",
             "title": "找出 3 位偶数",
             "url": "https://leetcode.cn/problems/finding-3-digit-even-numbers/",
-            "level": "简单"
+            "rating": 1455
           },
           {
             "id": "P1618",
             "title": "三连击（升级版）",
             "url": "https://www.luogu.com.cn/problem/P1618",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -77,13 +77,13 @@ const chapters = [
             "id": "LC 661",
             "title": "图片平滑器",
             "url": "https://leetcode.cn/problems/image-smoother/",
-            "level": "简单"
+            "estimatedRating": 1250
           },
           {
             "id": "P1179",
             "title": "数字统计",
             "url": "https://www.luogu.com.cn/problem/P1179",
-            "level": "简单"
+            "luoguGrade": 1
           }
         ]
       },
@@ -95,13 +95,12 @@ const chapters = [
             "id": "LC 1154",
             "title": "一年中的第几天",
             "url": "https://leetcode.cn/problems/day-of-the-year/",
-            "level": "简单"
+            "rating": 1199
           },
           {
             "id": "U172045",
             "title": "计算星期几",
-            "url": "https://www.luogu.com.cn/problem/U172045",
-            "level": "中等"
+            "url": "https://www.luogu.com.cn/problem/U172045"
           }
         ]
       },
@@ -113,13 +112,13 @@ const chapters = [
             "id": "LC 504",
             "title": "七进制数",
             "url": "https://leetcode.cn/problems/base-7/",
-            "level": "简单"
+            "estimatedRating": 1300
           },
           {
             "id": "P1143",
             "title": "进制转换",
             "url": "https://www.luogu.com.cn/problem/P1143",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       }
@@ -137,19 +136,19 @@ const chapters = [
             "id": "LC 136",
             "title": "只出现一次的数字",
             "url": "https://leetcode.cn/problems/single-number/",
-            "level": "简单"
+            "estimatedRating": 1250
           },
           {
             "id": "LC 231",
             "title": "2 的幂",
             "url": "https://leetcode.cn/problems/power-of-two/",
-            "level": "简单"
+            "estimatedRating": 1300
           },
           {
             "id": "P7071",
             "title": "优秀的拆分",
             "url": "https://www.luogu.com.cn/problem/P7071",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -161,13 +160,13 @@ const chapters = [
             "id": "LC 2413",
             "title": "最小偶倍数",
             "url": "https://leetcode.cn/problems/smallest-even-multiple/",
-            "level": "简单"
+            "rating": 1145
           },
           {
             "id": "P1029",
             "title": "最大公约数和最小公倍数问题",
             "url": "https://www.luogu.com.cn/problem/P1029",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -179,13 +178,13 @@ const chapters = [
             "id": "LC 2614",
             "title": "对角线上的质数",
             "url": "https://leetcode.cn/problems/prime-in-diagonal/",
-            "level": "简单"
+            "rating": 1375
           },
           {
             "id": "P5736",
             "title": "质数筛",
             "url": "https://www.luogu.com.cn/problem/P5736",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -197,13 +196,13 @@ const chapters = [
             "id": "LC 1922",
             "title": "统计好数字的数目",
             "url": "https://leetcode.cn/problems/count-good-numbers/",
-            "level": "中等"
+            "rating": 1675
           },
           {
             "id": "P1226",
             "title": "快速幂",
             "url": "https://www.luogu.com.cn/problem/P1226",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -215,13 +214,13 @@ const chapters = [
             "id": "LC 509",
             "title": "斐波那契数",
             "url": "https://leetcode.cn/problems/fibonacci-number/",
-            "level": "简单"
+            "estimatedRating": 1250
           },
           {
             "id": "P1962",
             "title": "斐波那契数列",
             "url": "https://www.luogu.com.cn/problem/P1962",
-            "level": "中等"
+            "luoguGrade": 4
           }
         ]
       }
@@ -239,13 +238,13 @@ const chapters = [
             "id": "LC 150",
             "title": "逆波兰表达式求值",
             "url": "https://leetcode.cn/problems/evaluate-reverse-polish-notation/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "P1449",
             "title": "后缀表达式",
             "url": "https://www.luogu.com.cn/problem/P1449",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -257,13 +256,13 @@ const chapters = [
             "id": "LC 349",
             "title": "两个数组的交集",
             "url": "https://leetcode.cn/problems/intersection-of-two-arrays/",
-            "level": "简单"
+            "estimatedRating": 1250
           },
           {
             "id": "P1059",
             "title": "明明的随机数",
             "url": "https://www.luogu.com.cn/problem/P1059",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -275,13 +274,13 @@ const chapters = [
             "id": "LC 1046",
             "title": "最后一块石头的重量",
             "url": "https://leetcode.cn/problems/last-stone-weight/",
-            "level": "简单"
+            "rating": 1173
           },
           {
             "id": "P1090",
             "title": "合并果子",
             "url": "https://www.luogu.com.cn/problem/P1090",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       },
@@ -293,13 +292,13 @@ const chapters = [
             "id": "LC 387",
             "title": "字符串中的第一个唯一字符",
             "url": "https://leetcode.cn/problems/first-unique-character-in-a-string/",
-            "level": "简单"
+            "estimatedRating": 1250
           },
           {
             "id": "P5266",
             "title": "学籍管理",
             "url": "https://www.luogu.com.cn/problem/P5266",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       },
@@ -311,13 +310,13 @@ const chapters = [
             "id": "LC 1823",
             "title": "找出游戏的获胜者",
             "url": "https://leetcode.cn/problems/find-the-winner-of-the-circular-game/",
-            "level": "中等"
+            "rating": 1412
           },
           {
             "id": "P1996",
             "title": "约瑟夫问题",
             "url": "https://www.luogu.com.cn/problem/P1996",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -329,13 +328,13 @@ const chapters = [
             "id": "LC 703",
             "title": "数据流中的第 K 大元素",
             "url": "https://leetcode.cn/problems/kth-largest-element-in-a-stream/",
-            "level": "简单"
+            "estimatedRating": 1300
           },
           {
             "id": "P3378",
             "title": "堆",
             "url": "https://www.luogu.com.cn/problem/P3378",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       }
@@ -353,13 +352,13 @@ const chapters = [
             "id": "LC 1636",
             "title": "按照频率将数组升序排序",
             "url": "https://leetcode.cn/problems/sort-array-by-increasing-frequency/",
-            "level": "简单"
+            "rating": 1430
           },
           {
             "id": "P1093",
             "title": "奖学金",
             "url": "https://www.luogu.com.cn/problem/P1093",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -371,13 +370,13 @@ const chapters = [
             "id": "LC 455",
             "title": "分发饼干",
             "url": "https://leetcode.cn/problems/assign-cookies/",
-            "level": "简单"
+            "estimatedRating": 1300
           },
           {
             "id": "P1223",
             "title": "排队接水",
             "url": "https://www.luogu.com.cn/problem/P1223",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -389,13 +388,13 @@ const chapters = [
             "id": "LC 435",
             "title": "无重叠区间",
             "url": "https://leetcode.cn/problems/non-overlapping-intervals/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "P1803",
             "title": "凌乱的 yyy / 线段覆盖",
             "url": "https://www.luogu.com.cn/problem/P1803",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -407,13 +406,13 @@ const chapters = [
             "id": "LC 1710",
             "title": "卡车上的最大单元数",
             "url": "https://leetcode.cn/problems/maximum-units-on-a-truck/",
-            "level": "简单"
+            "rating": 1310
           },
           {
             "id": "P2240",
             "title": "部分背包问题",
             "url": "https://www.luogu.com.cn/problem/P2240",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       }
@@ -431,13 +430,13 @@ const chapters = [
             "id": "LC 120",
             "title": "三角形最小路径和",
             "url": "https://leetcode.cn/problems/triangle/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "P1216",
             "title": "数字三角形",
             "url": "https://www.luogu.com.cn/problem/P1216",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -449,13 +448,13 @@ const chapters = [
             "id": "LC 53",
             "title": "最大子数组和",
             "url": "https://leetcode.cn/problems/maximum-subarray/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "P1115",
             "title": "最大子段和",
             "url": "https://www.luogu.com.cn/problem/P1115",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -467,13 +466,13 @@ const chapters = [
             "id": "LC 300",
             "title": "最长递增子序列",
             "url": "https://leetcode.cn/problems/longest-increasing-subsequence/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "B3637",
             "title": "最长上升子序列",
             "url": "https://www.luogu.com.cn/problem/B3637",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -485,13 +484,13 @@ const chapters = [
             "id": "LC 1143",
             "title": "最长公共子序列",
             "url": "https://leetcode.cn/problems/longest-common-subsequence/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "B2175",
             "title": "最长公共子序列",
             "url": "https://www.luogu.com.cn/problem/B2175",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -503,13 +502,12 @@ const chapters = [
             "id": "LC 718",
             "title": "最长重复子数组",
             "url": "https://leetcode.cn/problems/maximum-length-of-repeated-subarray/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "T493246",
             "title": "最长公共子串",
-            "url": "https://www.luogu.com.cn/problem/T493246",
-            "level": "简单"
+            "url": "https://www.luogu.com.cn/problem/T493246"
           }
         ]
       },
@@ -521,13 +519,13 @@ const chapters = [
             "id": "LC 516",
             "title": "最长回文子序列",
             "url": "https://leetcode.cn/problems/longest-palindromic-subsequence/",
-            "level": "中等"
+            "estimatedRating": 1550
           },
           {
             "id": "P1775",
             "title": "石子合并（弱化版）",
             "url": "https://www.luogu.com.cn/problem/P1775",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       }
@@ -545,13 +543,13 @@ const chapters = [
             "id": "LC 416",
             "title": "分割等和子集",
             "url": "https://leetcode.cn/problems/partition-equal-subset-sum/",
-            "level": "中等"
+            "estimatedRating": 1700
           },
           {
             "id": "P1048",
             "title": "采药",
             "url": "https://www.luogu.com.cn/problem/P1048",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -563,13 +561,13 @@ const chapters = [
             "id": "LC 322",
             "title": "零钱兑换",
             "url": "https://leetcode.cn/problems/coin-change/",
-            "level": "中等"
+            "estimatedRating": 1700
           },
           {
             "id": "P1616",
             "title": "疯狂的采药",
             "url": "https://www.luogu.com.cn/problem/P1616",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -581,13 +579,13 @@ const chapters = [
             "id": "LC 2585",
             "title": "获得分数的方法数",
             "url": "https://leetcode.cn/problems/number-of-ways-to-earn-points/",
-            "level": "困难"
+            "rating": 1910
           },
           {
             "id": "P1776",
             "title": "宝物筛选",
             "url": "https://www.luogu.com.cn/problem/P1776",
-            "level": "中等"
+            "luoguGrade": 4
           }
         ]
       },
@@ -599,13 +597,13 @@ const chapters = [
             "id": "LC 2915",
             "title": "和为目标值的最长子序列的长度",
             "url": "https://leetcode.cn/problems/length-of-the-longest-subsequence-that-sums-to-target/",
-            "level": "中等"
+            "rating": 1659
           },
           {
             "id": "P1833",
             "title": "樱花",
             "url": "https://www.luogu.com.cn/problem/P1833",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       }
@@ -623,13 +621,13 @@ const chapters = [
             "id": "LC 303",
             "title": "区域和检索 - 数组不可变",
             "url": "https://leetcode.cn/problems/range-sum-query-immutable/",
-            "level": "简单"
+            "estimatedRating": 1250
           },
           {
             "id": "P8218",
             "title": "求区间和",
             "url": "https://www.luogu.com.cn/problem/P8218",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -641,13 +639,13 @@ const chapters = [
             "id": "LC 1109",
             "title": "航班预订统计",
             "url": "https://leetcode.cn/problems/corporate-flight-bookings/",
-            "level": "中等"
+            "rating": 1570
           },
           {
             "id": "P2367",
             "title": "语文成绩",
             "url": "https://www.luogu.com.cn/problem/P2367",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -659,13 +657,13 @@ const chapters = [
             "id": "LC 304",
             "title": "二维区域和检索 - 矩阵不可变",
             "url": "https://leetcode.cn/problems/range-sum-query-2d-immutable/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "P2004",
             "title": "领地选择",
             "url": "https://www.luogu.com.cn/problem/P2004",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -677,13 +675,13 @@ const chapters = [
             "id": "LC 1331",
             "title": "数组序号转换",
             "url": "https://leetcode.cn/problems/rank-transform-of-an-array/",
-            "level": "简单"
+            "rating": 1356
           },
           {
             "id": "P1496",
             "title": "火烧赤壁",
             "url": "https://www.luogu.com.cn/problem/P1496",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       }
@@ -701,13 +699,13 @@ const chapters = [
             "id": "LC 881",
             "title": "救生艇",
             "url": "https://leetcode.cn/problems/boats-to-save-people/",
-            "level": "中等"
+            "rating": 1530
           },
           {
             "id": "P1094",
             "title": "纪念品分组",
             "url": "https://www.luogu.com.cn/problem/P1094",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -719,13 +717,13 @@ const chapters = [
             "id": "LC 209",
             "title": "长度最小的子数组",
             "url": "https://leetcode.cn/problems/minimum-size-subarray-sum/",
-            "level": "中等"
+            "estimatedRating": 1700
           },
           {
             "id": "P1102",
             "title": "A-B 数对",
             "url": "https://www.luogu.com.cn/problem/P1102",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -737,13 +735,13 @@ const chapters = [
             "id": "LC 643",
             "title": "子数组最大平均数 I",
             "url": "https://leetcode.cn/problems/maximum-average-subarray-i/",
-            "level": "简单"
+            "estimatedRating": 1300
           },
           {
             "id": "P1614",
             "title": "爱与愁的心痛",
             "url": "https://www.luogu.com.cn/problem/P1614",
-            "level": "简单"
+            "luoguGrade": 1
           }
         ]
       }
@@ -761,13 +759,13 @@ const chapters = [
             "id": "LC 34",
             "title": "在排序数组中查找元素的第一个和最后一个位置",
             "url": "https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/",
-            "level": "中等"
+            "estimatedRating": 1700
           },
           {
             "id": "P2249",
             "title": "查找",
             "url": "https://www.luogu.com.cn/problem/P2249",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -779,13 +777,13 @@ const chapters = [
             "id": "LC 875",
             "title": "爱吃香蕉的珂珂",
             "url": "https://leetcode.cn/problems/koko-eating-bananas/description/",
-            "level": "中等"
+            "rating": 1766
           },
           {
             "id": "P1873",
             "title": "砍树",
             "url": "https://www.luogu.com.cn/problem/P1873",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       }
@@ -803,13 +801,13 @@ const chapters = [
             "id": "LC 739",
             "title": "每日温度",
             "url": "https://leetcode.cn/problems/daily-temperatures/",
-            "level": "中等"
+            "estimatedRating": 1550
           },
           {
             "id": "P5788",
             "title": "单调栈",
             "url": "https://www.luogu.com.cn/problem/P5788",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       },
@@ -821,13 +819,13 @@ const chapters = [
             "id": "LC 239",
             "title": "滑动窗口最大值",
             "url": "https://leetcode.cn/problems/sliding-window-maximum/",
-            "level": "困难"
+            "estimatedRating": 2200
           },
           {
             "id": "P1886",
             "title": "滑动窗口",
             "url": "https://www.luogu.com.cn/problem/P1886",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       }
@@ -845,13 +843,13 @@ const chapters = [
             "id": "LC 79",
             "title": "单词搜索",
             "url": "https://leetcode.cn/problems/word-search/",
-            "level": "中等"
+            "estimatedRating": 1700
           },
           {
             "id": "P1605",
             "title": "迷宫",
             "url": "https://www.luogu.com.cn/problem/P1605",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -863,13 +861,13 @@ const chapters = [
             "id": "LC 329",
             "title": "矩阵中的最长递增路径",
             "url": "https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/",
-            "level": "困难"
+            "estimatedRating": 2150
           },
           {
             "id": "P1434",
             "title": "滑雪",
             "url": "https://www.luogu.com.cn/problem/P1434",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       },
@@ -881,13 +879,13 @@ const chapters = [
             "id": "LC 1926",
             "title": "迷宫中离入口最近的出口",
             "url": "https://leetcode.cn/problems/nearest-exit-from-entrance-in-maze/",
-            "level": "中等"
+            "rating": 1638
           },
           {
             "id": "P1135",
             "title": "奇怪的电梯",
             "url": "https://www.luogu.com.cn/problem/P1135",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       },
@@ -899,13 +897,13 @@ const chapters = [
             "id": "LC 46",
             "title": "全排列",
             "url": "https://leetcode.cn/problems/permutations/",
-            "level": "中等"
+            "estimatedRating": 1400
           },
           {
             "id": "P1706",
             "title": "全排列问题",
             "url": "https://www.luogu.com.cn/problem/P1706",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -917,13 +915,13 @@ const chapters = [
             "id": "LC 77",
             "title": "组合",
             "url": "https://leetcode.cn/problems/combinations/",
-            "level": "中等"
+            "estimatedRating": 1500
           },
           {
             "id": "P1157",
             "title": "组合的输出",
             "url": "https://www.luogu.com.cn/problem/P1157",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       }
@@ -941,13 +939,13 @@ const chapters = [
             "id": "LC 94",
             "title": "二叉树的中序遍历",
             "url": "https://leetcode.cn/problems/binary-tree-inorder-traversal/",
-            "level": "简单"
+            "estimatedRating": 1250
           },
           {
             "id": "P1305",
             "title": "新二叉树",
             "url": "https://www.luogu.com.cn/problem/P1305",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -959,13 +957,13 @@ const chapters = [
             "id": "LC 106",
             "title": "从中序与后序遍历序列构造二叉树",
             "url": "https://leetcode.cn/problems/construct-binary-tree-from-inorder-and-postorder-traversal/",
-            "level": "中等"
+            "estimatedRating": 1550
           },
           {
             "id": "P1030",
             "title": "求先序排列",
             "url": "https://www.luogu.com.cn/problem/P1030",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -977,19 +975,19 @@ const chapters = [
             "id": "LC 102",
             "title": "二叉树的层序遍历",
             "url": "https://leetcode.cn/problems/binary-tree-level-order-traversal/",
-            "level": "中等"
+            "estimatedRating": 1500
           },
           {
             "id": "LC 104",
             "title": "二叉树的最大深度",
             "url": "https://leetcode.cn/problems/maximum-depth-of-binary-tree/",
-            "level": "简单"
+            "estimatedRating": 1250
           },
           {
             "id": "P4913",
             "title": "二叉树深度",
             "url": "https://www.luogu.com.cn/problem/P4913",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       }
@@ -1007,13 +1005,13 @@ const chapters = [
             "id": "LC 547",
             "title": "省份数量",
             "url": "https://leetcode.cn/problems/number-of-provinces/",
-            "level": "中等"
+            "estimatedRating": 1550
           },
           {
             "id": "P1551",
             "title": "亲戚",
             "url": "https://www.luogu.com.cn/problem/P1551",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       },
@@ -1025,13 +1023,13 @@ const chapters = [
             "id": "LC 1584",
             "title": "连接所有点的最小费用",
             "url": "https://leetcode.cn/problems/min-cost-to-connect-all-points/",
-            "level": "中等"
+            "rating": 1858
           },
           {
             "id": "P3366",
             "title": "最小生成树",
             "url": "https://www.luogu.com.cn/problem/P3366",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       },
@@ -1043,13 +1041,13 @@ const chapters = [
             "id": "LC 1584",
             "title": "连接所有点的最小费用",
             "url": "https://leetcode.cn/problems/min-cost-to-connect-all-points/",
-            "level": "中等"
+            "rating": 1858
           },
           {
             "id": "P1546",
             "title": "最短网络",
             "url": "https://www.luogu.com.cn/problem/P1546",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       }
@@ -1067,13 +1065,13 @@ const chapters = [
             "id": "LC 1971",
             "title": "寻找图中是否存在路径",
             "url": "https://leetcode.cn/problems/find-if-path-exists-in-graph/",
-            "level": "简单"
+            "estimatedRating": 1300
           },
           {
             "id": "P5318",
             "title": "查找文献",
             "url": "https://www.luogu.com.cn/problem/P5318",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -1085,13 +1083,13 @@ const chapters = [
             "id": "LC 200",
             "title": "岛屿数量",
             "url": "https://leetcode.cn/problems/number-of-islands/",
-            "level": "中等"
+            "estimatedRating": 1550
           },
           {
             "id": "P1596",
             "title": "Lake Counting",
             "url": "https://www.luogu.com.cn/problem/P1596",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -1103,13 +1101,13 @@ const chapters = [
             "id": "LC 207",
             "title": "课程表",
             "url": "https://leetcode.cn/problems/course-schedule/",
-            "level": "中等"
+            "estimatedRating": 1700
           },
           {
             "id": "P1113",
             "title": "杂务",
             "url": "https://www.luogu.com.cn/problem/P1113",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       }
@@ -1127,13 +1125,13 @@ const chapters = [
             "id": "LC 743",
             "title": "网络延迟时间",
             "url": "https://leetcode.cn/problems/network-delay-time/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "P4779",
             "title": "单源最短路径（标准版）",
             "url": "https://www.luogu.com.cn/problem/P4779",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       },
@@ -1145,13 +1143,13 @@ const chapters = [
             "id": "LC 1334",
             "title": "阈值距离内邻居最少的城市",
             "url": "https://leetcode.cn/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/",
-            "level": "中等"
+            "rating": 1855
           },
           {
             "id": "P2910",
             "title": "Clear And Present Danger",
             "url": "https://www.luogu.com.cn/problem/P2910",
-            "level": "中等"
+            "luoguGrade": 3
           }
         ]
       }
@@ -1169,19 +1167,19 @@ const chapters = [
             "id": "LC 125",
             "title": "验证回文串",
             "url": "https://leetcode.cn/problems/valid-palindrome/",
-            "level": "简单"
+            "estimatedRating": 1300
           },
           {
             "id": "LC 151",
             "title": "反转字符串中的单词",
             "url": "https://leetcode.cn/problems/reverse-words-in-a-string/",
-            "level": "中等"
+            "estimatedRating": 1650
           },
           {
             "id": "P1308",
             "title": "统计单词数",
             "url": "https://www.luogu.com.cn/problem/P1308",
-            "level": "中等"
+            "luoguGrade": 2
           }
         ]
       },
@@ -1193,13 +1191,13 @@ const chapters = [
             "id": "LC 28",
             "title": "找出字符串中第一个匹配项的下标",
             "url": "https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/",
-            "level": "简单"
+            "estimatedRating": 1300
           },
           {
             "id": "P3375",
             "title": "KMP",
             "url": "https://www.luogu.com.cn/problem/P3375",
-            "level": "中等"
+            "luoguGrade": 4
           }
         ]
       }
@@ -1217,13 +1215,13 @@ const chapters = [
             "id": "LC 307",
             "title": "区域和检索 - 数组可修改",
             "url": "https://leetcode.cn/problems/range-sum-query-mutable/",
-            "level": "中等"
+            "estimatedRating": 1700
           },
           {
             "id": "P2068",
             "title": "统计和",
             "url": "https://www.luogu.com.cn/problem/P2068",
-            "level": "中等"
+            "luoguGrade": 4
           }
         ]
       },
@@ -1235,13 +1233,13 @@ const chapters = [
             "id": "LC 307",
             "title": "区域和检索 - 数组可修改",
             "url": "https://leetcode.cn/problems/range-sum-query-mutable/",
-            "level": "中等"
+            "estimatedRating": 1700
           },
           {
             "id": "P3374",
             "title": "树状数组 1",
             "url": "https://www.luogu.com.cn/problem/P3374",
-            "level": "中等"
+            "luoguGrade": 4
           }
         ]
       }
