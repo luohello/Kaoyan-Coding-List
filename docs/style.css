@@ -823,10 +823,35 @@ article {
 }
 
 .learned {
-  margin-left: 8px;
   color: var(--ac);
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
+}
+
+.guideButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  margin: -4px 0;
+  border: 1px solid #bfd9c9;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ac);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.guideButton svg {
+  width: 15px;
+  height: 15px;
+}
+
+.guideButton:hover {
+  border-color: var(--ac);
+  background: var(--ac-soft);
 }
 
 .compare {
@@ -1512,7 +1537,8 @@ pre code {
   color: #8b93a1;
 }
 
-p code {
+p code,
+.guideConcepts code {
   padding: 1px 5px;
   border: 1px solid #dde4de;
   border-radius: 4px;
@@ -1611,6 +1637,71 @@ h3 {
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--edge-soft);
+}
+
+.guide #details > p {
+  margin-top: 0;
+  color: var(--ink);
+}
+
+.guide h3 {
+  margin-top: 20px;
+  font-size: 15px;
+}
+
+.guideConcepts,
+.guideProblems {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.guideConcepts li {
+  padding-left: 12px;
+  border-left: 3px solid #bedbca;
+}
+
+.guideConcepts li + li,
+.guideProblems li + li {
+  margin-top: 12px;
+}
+
+.guideConcepts strong {
+  color: var(--pine);
+}
+
+.guideProblems a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.guideProblems a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guideProblems a span {
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.guideTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.guideTags span {
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--pine);
+  font-size: 12.5px;
 }
 
 .answer p {

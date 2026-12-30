@@ -154,6 +154,35 @@ def version_script(docs, filename, script):
         page.write_text(updated, encoding="utf-8", newline="\n")
 
 
+def read_guide(path, problems):
+    """Read a section introduction, concept definitions and per-problem tags."""
+    text = path.read_text(encoding="utf-8-sig").strip()
+    intro, _, rest = text.partition("## 知识点")
+    concepts, _, points = rest.partition("## 每题考点")
+
+    def bullets(block):
+        for line in block.splitlines():
+            if not line.strip():
+                continue
+            match = re.fullmatch(r"- \*\*(.+?)\*\*\s+(.+)", line.strip())
+            if not match:
+                raise ValueError(f"{path} 需要使用「- **名称** 内容」格式：{line}")
+            yield match[1].strip(), match[2].strip()
+
+    topics = list(bullets(concepts))
+    tags = {}
+    for pid, labels in bullets(points):
+        if pid in tags:
+            raise ValueError(f"{path} 重复的题号 {pid}")
+        tags[pid] = [s.strip() for s in labels.split("、") if s.strip()]
+    if not intro.strip() or not topics or not tags or not all(tags.values()):
+        raise ValueError(f"{path} 请填写引言、知识点和每题考点")
+    if set(tags) != {p["id"] for p in problems}:
+        print(f"暂不显示 {path.name}，请核对导引中的题号与题单是否一致")
+        return None
+    return {"intro": intro.strip(), "concepts": topics, "tags": tags}
+
+
 def build_indexes(root, chapters, entries):
     archive = root / "solutions"
     archive.mkdir(exist_ok=True)
@@ -176,10 +205,23 @@ def build_indexes(root, chapters, entries):
 
     methods = {key: [read_solution(archive, files) for _, files in sorted(groups.items())]
                for key, groups in paths.items()}
-    complete = sum(any(s["note"] and s["code"] for s in group) for group in methods.values())
+    complete = {key for key, group in methods.items() if any(s["note"] and s["code"] for s in group)}
+    guides = {}
+    for chapter in chapters:
+        for section in chapter["sections"]:
+            sid, problems = section["id"], section["problems"]
+            path = archive / f"{chapter['number']:02}" / f"{sid}-导引.md"
+            if not all(f"{sid}/{p['id']}" in complete for p in problems):
+                continue
+            if not path.is_file() or path.is_symlink():
+                print(f"小节题解已齐，可添加 {path.relative_to(root)}")
+                continue
+            guide = read_guide(path, problems)
+            if guide:
+                guides[sid] = guide
     lines = [
         "# 我的做题思路和代码", "",
-        f"已整理 **{len(paths)} / {len(entries)}** 条练习，其中 **{complete}** 条同时有思路和代码。"
+        f"已整理 **{len(paths)} / {len(entries)}** 条练习，其中 **{len(complete)}** 条同时有思路和代码。"
         "同一道题在不同小节分开记录。同一小节内的多种解法或语言只算一次。", "",
         "[回到在线题单](https://luohello.github.io/Kaoyan-Coding-List/) · [题解投递区](../inbox/)", "",
         "| 章节 | 已整理 / 练习数 |", "| --- | ---: |",
@@ -209,10 +251,11 @@ def build_indexes(root, chapters, entries):
     solutions = {key: group[0] if len(group) == 1 else {"methods": group}
                  for key, group in methods.items()}
     script = "const solutionFiles = " + json.dumps(solutions, ensure_ascii=False, indent=2) + ";\n"
+    script += "const guidesBySection = " + json.dumps(guides, ensure_ascii=False, indent=2) + ";\n"
     version_script(root / "docs", "solutions.js", script)
     (archive / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (root / "docs/solutions.js").write_text(script, encoding="utf-8", newline="\n")
-    print(f"已整理 {len(paths)} / {len(entries)} 条练习")
+    print(f"已整理 {len(paths)} / {len(entries)} 条练习，{len(guides)} 篇小节导引")
     return paths
 
 

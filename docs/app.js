@@ -217,6 +217,16 @@ function learned(group) {
   return group.problems.some(p => done.has(group.id + '/' + p.id));
 }
 
+const guides = typeof guidesBySection === 'undefined' ? {} : guidesBySection;
+
+function guideButton(g) {
+  if (!guides[g.id]) return '';
+  return `<button type="button" class="guideButton" data-guide="${esc(g.id)}"
+    aria-label="${esc(g.id)} ${esc(g.title)} 导引" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>导引
+  </button>`;
+}
+
 function chapterPanel(c, visible) {
   const count = visible.filter(t => t.ch === c).length;
   return `<section>
@@ -227,7 +237,9 @@ function chapterPanel(c, visible) {
       const entries = visible.filter(t => t.g === g);
       if (!entries.length) return '';
       return `<article><div class="topic">
-        <h2><span>${esc(g.id)}</span> ${esc(g.title)}<small class="learned" ${learned(g) ? '' : 'hidden'}>已学</small></h2>
+        <h2><span>${esc(g.id)}</span> ${esc(g.title)}</h2>
+        ${guideButton(g)}
+        <small class="learned" ${learned(g) ? '' : 'hidden'}>已学</small>
         ${g.id === '0.1' ? '<button type="button" class="compare" id="compare">&lt;/&gt;　双栏代码对比</button>' : ''}
       </div><div class="pair">${entries.map(tile).join('')}</div></article>`;
     }).join('')}
@@ -412,6 +424,28 @@ function renderMath(body) {
   });
 }
 
+function showGuide(g) {
+  const guide = guides[g.id];
+  const concepts = guide.concepts.map(([name, text]) =>
+    `<li><strong>${esc(name)}</strong>　${rich(text)}</li>`).join('');
+  const problems = g.problems.map(p => {
+    const tags = guide.tags[p.id].map(tag => `<span>${esc(tag)}</span>`).join('');
+    return `<li>
+      <a href="${esc(p.url)}" target="_blank" rel="noopener">
+        <span class="${p.id.startsWith('LC') ? 'lc' : 'lg'}">${esc(p.id)}</span>${esc(p.title)}
+      </a>
+      <div class="guideTags">${tags}</div>
+    </li>`;
+  }).join('');
+  show(`${g.id} ${g.title} · 导引`, `
+    <p>${rich(guide.intro)}</p>
+    <h3>本节知识点</h3>
+    <ul class="guideConcepts">${concepts}</ul>
+    <h3>每题考点</h3>
+    <ul class="guideProblems">${problems}</ul>`, 'hints guide');
+  renderMath($('details'));
+}
+
 function showHint(t) {
   const paragraph = text => text ? '<p>' + rich(text) + '</p>' : unavailable;
   show(
@@ -499,6 +533,11 @@ $('content').onclick = e => {
     return;
   }
   if (b.dataset.practice) return openPractice(b);
+  if (b.dataset.guide) {
+    const group = tasks.find(t => t.g.id === b.dataset.guide)?.g;
+    if (group) showGuide(group);
+    return;
+  }
   if (b.id === 'showAll') {
     $('todo').checked = false;
     render();
