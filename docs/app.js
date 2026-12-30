@@ -37,7 +37,20 @@ let section = -1;
 let done = new Set();
 
 const grades = ['入门', '普及-', '普及', '普及+/提高-'];
-const luoguScore = grade => Math.round(900.06 + 317.16 * grade);
+const luoguBase = grade => 900.06 + 317.16 * grade;
+const snapshot = typeof luoguStats === 'undefined' ? null : luoguStats;
+
+function luoguAdjustment(id, level) {
+  const data = snapshot?.problems[id];
+  // 新题或档位变更时，等对应档位的统计更新再做修正。
+  if (!data || data.grade !== level) return null;
+  const size = snapshot.sizes[level - 1];
+  const percentile = (data.lower + data.equal / 2) / size;
+  const weight = data.submissions / (data.submissions + 1000);
+  const limit = level === 1 ? 75 : 150;
+  const delta = limit * weight * (1 - 2 * percentile);
+  return { data, size, percentile, delta };
+}
 const bands = [
   { min: 0, label: '<1400', key: 'l0' },
   { min: 1400, label: '1400–1699', key: 'l1' },
@@ -50,12 +63,18 @@ $('filters').innerHTML = [{ label: '全部', key: 'all' }, ...bands]
 function difficulty(p) {
   const level = p.luoguGrade ?? p.estimatedGrade;
   const grade = grades[level - 1];
-  const score = grade ? luoguScore(level) : p.rating ?? p.estimatedRating;
+  const adjustment = grade ? luoguAdjustment(p.id, level) : null;
+  const score = grade ? Math.round(luoguBase(level) + (adjustment?.delta ?? 0)) : p.rating ?? p.estimatedRating;
   if (score == null) return { band: 'unrated', text: '—', source: '暂无评分依据' };
   const band = bands.filter(b => score >= b.min).pop().key;
-  const source = grade ? `${p.estimatedGrade ? '题单估计' : '洛谷'}「${grade}」换算分`
-    : p.rating == null ? '按力扣难度和历史通过率估算' : 'Zerotrac 力扣竞赛题评分';
-  return { band, text: String(score), source };
+  let source = p.rating == null ? '按力扣难度和历史通过率估算' : 'Zerotrac 力扣竞赛题评分';
+  if (grade) {
+    source = `${p.estimatedGrade ? '题单估计' : '洛谷'}「${grade}」`;
+    source += adjustment
+      ? ` · 通过率 ${adjustment.data.rate.toFixed(2)}% · 同档百分位 ${(adjustment.percentile * 100).toFixed(1)}% · 详见评分说明`
+      : ' · 暂用档位基础分';
+  }
+  return { band, text: String(score), source, adjustment };
 }
 
 function scoreLabel({ band, text, source }) {
@@ -249,6 +268,7 @@ function openPractice(button) {
   const box = row.querySelector('input');
   const panel = document.createElement('div');
   panel.id = 'focus';
+  panel.dataset.task = t.key;
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-label', '当前练习');
   row.after(panel);
@@ -494,18 +514,53 @@ $('content').onclick = e => {
 };
 
 $('templates').onclick = openTemplates;
+
+function showLuoguCalculation({ p, difficulty }) {
+  const { data, size, percentile, delta } = difficulty.adjustment;
+  const count = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(2) + 'k' : n;
+  const grade = grades[data.grade - 1] + (p.estimatedGrade ? '（估计）' : '');
+  $('ratingCalculation').innerHTML = `
+    <p>${grade} · 提交 ${count(data.submissions)} 次，通过 ${count(data.accepted)} 次，通过率 ${data.rate.toFixed(2)}%。</p>
+    <p>同档 ${size} 题中，${data.lower} 题通过率更低，${data.equal} 题相同${p.estimatedGrade ? '' : '（含本题）'}。通过率处于第 ${(percentile * 100).toFixed(1)} 百分位。</p>
+    <p>基础分 ${luoguBase(data.grade).toFixed(2)}，${delta >= 0 ? '加' : '减'} ${Math.abs(delta).toFixed(2)} 分后取整，<b>难度分 ${difficulty.text}</b>。</p>`;
+}
+
 $('ratingHelp').onclick = () => {
   const examples = grades.map((name, i) =>
-    `<div><span>${name}</span><b>${luoguScore(i + 1)}</b></div>`).join('');
+    `<div><span>${name}</span><b>${Math.round(luoguBase(i + 1))}</b></div>`).join('');
+  const rated = tasks.filter(t => t.difficulty.adjustment);
+  const options = rated.map(t => `<option value="${esc(t.key)}">${esc(t.p.id)} · ${esc(t.p.title)}</option>`).join('');
+  const total = snapshot?.sizes.reduce((a, b) => a + b, 0);
   show('难度分怎么算？', `
     <p>难度分越高，题目通常越难。分数相近时，先挑你想练的知识点就好。</p>
     <h3>力扣</h3>
     <p>有竞赛评分的题沿用 <a href="https://zerotrac.github.io/leetcode_problem_rating/#/" target="_blank" rel="noopener">Zerotrac</a> 的分数。其余题按官方难度和<a href="https://huggingface.co/datasets/kaysss/leetcode-problem-detailed" target="_blank" rel="noopener">历史通过率</a>分组，参考同组竞赛题的评分中位数。</p>
     <h3>洛谷</h3>
-    <p>我们选了 32 组解题目标相同的跨站题，用力扣竞赛分和<a href="https://help.luogu.com.cn/manual/luogu/problem/difficulty" target="_blank" rel="noopener">洛谷难度档位</a>拟合出下面的公式。洛谷从入门起按 1、2、3、4 编号，换算后四舍五入到整数。</p>
-    <div class="ratingFormula">$$\\boxed{D_{\\mathrm{LC}}\\approx 900.06+317.16L_{\\mathrm{LG}}}$$</div>
+    <p>我们选了 32 组解题目标相同的跨站题，用力扣竞赛分估算各个<a href="https://help.luogu.com.cn/manual/luogu/problem/difficulty" target="_blank" rel="noopener">洛谷档位</a>的基础分。通过率低于同档中位数就加分，高于中位数就减分。提交越少，调整幅度越小。</p>
     <div class="ratingExamples">${examples}</div>
-    <p>U172045 和 T493246 没有公开档位，题单分别按普及-、入门的中值估分。前四档的 29 组题分组验证后，平均误差约 170 分。</p>`, 'hints ratingInfo');
+    ${rated.length ? `
+    <label for="ratingProblem">查看单题评分明细</label>
+    <select id="ratingProblem">${options}</select>
+    <div id="ratingCalculation" aria-live="polite"></div>
+    <details>
+      <summary>计算公式与数据来源</summary>
+      <p>从入门起，档位 L 依次取 1 到 4。先算基础分 B，加上修正分后再四舍五入。</p>
+      <div class="ratingFormula">$$B=900.06+317.16L$$</div>
+      <div class="ratingFormula">$$D=B+K\\frac{N}{N+1000}(1-2P)$$</div>
+      <p>N 是提交次数。P 是同档通过率百分位，用通过率更低的题数加上一半的并列题数，再除以同档总题数。入门的 K 取 75，其他三档取 150。</p>
+      <p>${snapshot.date} 的<a href="https://www.luogu.com.cn/problem/list?type=luogu&amp;difficulty=1%7C4" target="_blank" rel="noopener">洛谷题库</a>快照中，剔除 6 道通过数超过提交数的题，保留 ${total} 道。提交量按页面的 k、M 缩写折算，通过率取自题库列表。</p>
+      <p>U172045 和 T493246 分别按普及-、入门估计档位，通过率用题目页的实际通过数除以提交数。缺少统计的题暂用档位基础分。</p>
+      <p>用前四档 29 组跨站题分组验证，平均绝对误差从 169.8 分变为 175.1 分。修正后能区分同档题目，跨站估分还没有更准。</p>
+    </details>` : '<p>暂未加载洛谷统计，当前使用档位基础分。</p>'}`, 'hints ratingInfo');
+  if (rated.length) {
+    const select = $('ratingProblem');
+    const current = $('focus')?.dataset.task;
+    const first = $('content').querySelector('.task .lg')?.closest('.task').querySelector('input').dataset.key;
+    const index = rated.findIndex(t => t.key === current);
+    select.selectedIndex = index >= 0 ? index : Math.max(0, rated.findIndex(t => t.key === first));
+    select.onchange = () => showLuoguCalculation(rated[select.selectedIndex]);
+    select.onchange();
+  }
   renderMath($('details'));
 };
 $('close').onclick = () => $('modal').close();
