@@ -57,8 +57,8 @@
 | 2.3 质数判定 | [P5736 质数筛](02/P5736.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P5736.md) |
 | 2.4 快速幂 | [LC 50 Pow(x, n)](02/LC50.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC50.md) |
 | 2.4 快速幂 | [P1226 快速幂](02/P1226.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1226.md) |
-| 2.5 矩阵快速幂 | [LC 509 斐波那契数](02/LC509.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC509.md) |
-| 2.5 矩阵快速幂 | [P1962 斐波那契数列](02/P1962.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1962.md) |
+| 2.5 矩阵快速幂（选做） | [LC 509 斐波那契数](02/LC509.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/LC509.md) |
+| 2.5 矩阵快速幂（选做） | [P1962 斐波那契数列](02/P1962.md) | [编辑](https://github.com/luohello/Kaoyan-Coding-List/edit/main/hints/02/P1962.md) |
 
 ## 第 3 章　STL 常用容器
 
