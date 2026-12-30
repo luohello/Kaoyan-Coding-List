@@ -578,15 +578,21 @@ function openCharts() {
   const data = chapterRatings();
   const count = data.reduce((sum, c) => sum + c.count, 0);
   const countStep = Math.max(1, Math.ceil(Math.max(...data.map(c => c.count)) / 4));
-  const meanStep = Math.max(1, Math.ceil(Math.max(...data.map(c => c.mean)) / 4 / 100)) * 100;
+  // 按全部章节确定同一纵轴，翻页时保持刻度不变，给折线标注留出空间。
+  const means = data.map(c => c.mean).filter(Number.isFinite);
+  const low = count ? Math.floor((Math.min(...means) - 85) / 100) * 100 : 0;
+  const high = count ? Math.ceil((Math.max(...means) + 85) / 100) * 100 : 100;
+  const meanHeight = mean => 100 * (mean - low) / (high - low);
   const legend = bands.map(b => `<span class="swatch ${b.key}">${esc(b.label)}</span>`).join('');
-  const ticks = step => [0, 1, 2, 3, 4].map(i =>
-    `<span style="bottom:${i * 25}%">${i * step}</span>`).join('');
-  const plot = (id, step) => `
-    <div class="plot" id="${id}">
-      <div class="scale" aria-hidden="true">${ticks(step)}<small>章</small></div>
-      <div class="columns"></div>
+  function plot(id, min, max, step) {
+    const divisions = (max - min) / step;
+    const ticks = Array.from({ length: divisions + 1 }, (_, i) =>
+      `<span style="bottom:${100 * i / divisions}%">${min + i * step}</span>`).join('');
+    return `<div class="plot" id="${id}">
+      <div class="scale" aria-hidden="true">${ticks}<small>章</small></div>
+      <div class="columns" style="--grid-step:${100 / divisions}%"></div>
     </div>`;
+  }
   show('评分分布统计', `
     <div class="chartTools">
       <span>第 1–${data.at(-1).number} 章 · ${count} 条练习</span>
@@ -598,11 +604,11 @@ function openCharts() {
     </div>
     <figure>
       <figcaption><h3>各难度段题量（题）</h3><div class="legend">${legend}</div></figcaption>
-      ${plot('distribution', countStep)}
+      ${plot('distribution', 0, countStep * 4, countStep)}
     </figure>
     <figure>
       <figcaption><h3>平均难度分</h3><span>章内所有练习的算术平均数</span></figcaption>
-      ${plot('averages', meanStep)}
+      ${plot('averages', low, high, 100)}
     </figure>
     <div id="chapterReadout" aria-live="polite"></div>`, 'wide chartView');
 
@@ -641,9 +647,23 @@ function openCharts() {
         `<span class="block ${bands[j].key}" style="height:${100 * n / (4 * countStep)}%"><b>${n}</b></span>` : '').join('');
       return column(ch, i, label, stack);
     }).join('');
-    avg.innerHTML = visible.map((ch, i) => column(ch, i, `平均难度分 ${meanLabel(ch)}`,
-      `<span class="meanBar" style="height:${100 * ch.mean / (4 * meanStep)}%"><b>${meanLabel(ch)}</b></span>`
-    )).join('');
+    // 多画相邻的半段折线，窄屏翻页时仍能看到跨页的升降。无评分的章节断开。
+    const path = data.map((ch, i) => {
+      if (ch.mean == null || i < start - 1 || i > start + visible.length) return '';
+      const move = i === start - 1 || data[i - 1]?.mean == null;
+      return `${move ? 'M' : 'L'}${(i - start + 0.5) * 100} ${100 - meanHeight(ch.mean)}`;
+    }).join(' ');
+    const line = `<svg class="meanLine" aria-hidden="true" viewBox="0 0 ${visible.length * 100} 100" preserveAspectRatio="none">
+      <path d="${path}" vector-effect="non-scaling-stroke"/></svg>`;
+    avg.innerHTML = line + visible.map((ch, i) => {
+      const before = data[start + i - 1]?.mean ?? ch.mean;
+      const after = data[start + i + 1]?.mean ?? ch.mean;
+      const below = ch.mean < (before + after) / 2;
+      const slope = (ch.mean - before) * (after - ch.mean) > 0;
+      const point = ch.mean == null ? '' : `<span class="meanPoint${below ? ' below' : ''}${slope ? ' slope' : ''}" style="bottom:${meanHeight(ch.mean)}%">
+        <b>${meanLabel(ch)}</b></span>`;
+      return column(ch, i, `平均难度分 ${meanLabel(ch)}`, point);
+    }).join('');
     highlight(selected);
   }
   for (const chart of [dist, avg]) {
