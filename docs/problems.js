@@ -209,7 +209,7 @@ const chapters = [
       },
       {
         "id": "2.5",
-        "title": "矩阵快速幂",
+        "title": "矩阵快速幂（选做）",
         "problems": [
           {
             "id": "LC 509",
