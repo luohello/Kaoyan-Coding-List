@@ -1158,6 +1158,27 @@ dialog::backdrop {
   overflow-wrap: anywhere;
 }
 
+.dialogHeading {
+  min-width: 0;
+}
+
+#chartNote {
+  display: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.chartView .dialogHeading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+}
+
+.chartView #chartNote {
+  display: block;
+}
+
 #close {
   display: grid;
   place-items: center;

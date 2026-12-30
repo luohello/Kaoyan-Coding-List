@@ -593,7 +593,7 @@ function openCharts() {
       <div class="columns" style="--grid-step:${100 / divisions}%"></div>
     </div>`;
   }
-  show('评分分布统计(可根据难度评分合理安排进度)', `
+  show($('difficultyCharts').textContent.trim(), `
     <div class="chartTools">
       <span>第 1–${data.at(-1).number} 章 · ${count} 条练习</span>
       <div id="chartPages" hidden>
