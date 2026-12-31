@@ -23,13 +23,14 @@
   const flakes = [], powder = [];
   const visible = new Set();
   const drifts = new WeakMap();
-  let width, height, side, art, banks = [];
+  let width, height, side, art, roll, banks = [];
   let enabled = false, dirty = true, frame = 0, last = 0, time = 0;
   const random = Math.random;
   const step = 5;
 
   function clearPointer() {
     pointer.x = pointer.y = -500;
+    roll = null;
     trail.length = 0;
     wind.spin = wind.vx = wind.vy = 0;
   }
@@ -112,10 +113,10 @@
       const x = i * step;
       const wave = Math.sin(x / 42 + phase) + .62 * Math.sin(x / 13 - phase)
         + .4 * Math.cos(x / 5 + phase) + .6 * Math.sin(x / 87 - phase);
-      const mound = thick ? 7.4 + 2.5 * wave : .8 + 1.9 * wave;
+      const mound = thick ? 9.6 + 2.7 * wave : 1.4 + 1.9 * wave;
       const end = Math.min(1, i / 3, (size - 1 - i) / 3);
       limit[i] = Math.min(thick ? 13 : 4, Math.max(0, mound + random() * 1.6)) * end;
-      depth[i] = limit[i] * .83;
+      depth[i] = limit[i] * .48;
     }
     return { span, thick, depth, limit };
   }
@@ -141,21 +142,57 @@
     dirty = false;
   }
 
+  // 沿同一条边滚动。把扫过的整段都算进去，快速移动时也不会漏掉中间的雪。
+  function trackRoll() {
+    // 成球后，指针移到球身或略微偏离上沿也能继续推。
+    const onBall = roll?.r && banks.includes(roll.bank)
+      && pointer.x >= roll.bank.x && pointer.x <= roll.bank.x + roll.bank.span
+      && Math.abs(pointer.y - roll.bank.y + roll.r) < roll.r + 13;
+    const bank = onBall ? roll.bank : banks.find(b => pointer.x >= b.x && pointer.x <= b.x + b.span
+      && Math.abs(pointer.y - b.y + 2) < (b.thick ? 12 : 7));
+    if (roll && (roll.bank !== bank || reduced.matches)) {
+      const { x, y, r } = roll;
+      if (r && !reduced.matches) {
+        for (let i = 0; i < r * 1.5 && powder.length < 60; i++) {
+          const angle = random() * Math.PI * 2;
+          const speed = 35 + random() * 3 * r;
+          powder.push({ x: x + Math.cos(angle) * r * .65, y: y - r + Math.sin(angle) * r * .65,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 35, life: .35 + random() * .3 });
+        }
+      }
+      roll = null;
+    }
+    if (!bank || reduced.matches) return;
+    if (!roll) {
+      roll = { bank, x: pointer.x, y: bank.y, start: pointer.x, area: 0, angle: 0, r: 0 };
+    }
+    roll.prev = roll.x;
+    roll.x = pointer.x;
+    roll.y = bank.y;
+    roll.angle += (roll.x - roll.prev) / Math.max(4, roll.r);
+  }
+
   function drawBank(bank, dt) {
     const { x, y, depth, limit, thick } = bank;
-    const brush = Math.abs(pointer.y - y + 2) < (thick ? 12 : 7);
+    const brush = roll?.bank === bank;
+    const from = brush ? Math.min(roll.prev, roll.x) : 0;
+    const to = brush ? Math.max(roll.prev, roll.x) : 0;
     ctx.beginPath();
     ctx.moveTo(x, y);
     for (let i = 1; i < depth.length; i++) {
       const px = x + i * step;
-      const distance = Math.abs(pointer.x - px);
+      const distance = Math.max(0, from - px, px - to);
       if (brush && distance < 42) {
-        if (depth[i] > 2 && powder.length < 60 && random() < .24) {
-          powder.push({ x: px, y: y - depth[i], vx: (px - pointer.x) * 2, vy: -25 - random() * 42, life: .55 });
+        const remaining = Math.min(depth[i], limit[i] * (distance / 42) ** 2);
+        const removed = depth[i] - remaining;
+        if (removed > 1 && powder.length < 60 && random() < .24) {
+          const vx = Math.max(-90, Math.min(90, (px - pointer.x) * 2));
+          powder.push({ x: px, y: y - depth[i], vx, vy: -25 - random() * 42, life: .55 });
         }
-        depth[i] = Math.min(depth[i], limit[i] * (distance / 42) ** 2);
+        if (roll.x !== roll.prev) roll.area += removed * step;
+        depth[i] = remaining;
       } else {
-        depth[i] = Math.min(limit[i], depth[i] + dt * .4);
+        depth[i] = Math.min(limit[i], depth[i] + dt * (thick ? .48 : .2));
       }
       const mid = (depth[i - 1] + depth[i]) / 2;
       ctx.quadraticCurveTo(px - step, y - depth[i - 1], px - step / 2, y - mid);
@@ -171,12 +208,46 @@
     ctx.fill();
   }
 
+  function drawBall() {
+    if (!roll || !roll.area || (!roll.r && Math.abs(roll.x - roll.start) < 10)) return;
+    // 半径随实际收集的雪量增长，在已经扫空的地方来回滚不会凭空长大。
+    const r = roll.r = Math.min(26, Math.sqrt(9 + roll.area * .13));
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.translate(roll.x, roll.y - r);
+    ctx.fillStyle = '#477d983d';
+    ctx.beginPath();
+    ctx.ellipse(0, r, r * .85, r * .12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const shade = ctx.createRadialGradient(-r * .32, -r * .38, r * .14, 0, 0, r);
+    shade.addColorStop(0, '#fff');
+    shade.addColorStop(.68, '#eaf8ff');
+    shade.addColorStop(1, '#a9d4e9');
+    ctx.fillStyle = shade;
+    ctx.strokeStyle = '#84b7d0';
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // 雪粒随球面转动，高光留在左上方。
+    ctx.rotate(roll.angle);
+    for (let i = 0; i < 13; i++) {
+      const d = r * (.28 + i % 5 * .14);
+      ctx.rotate(2.4);
+      ctx.fillStyle = i % 2 ? '#8cbcd688' : '#fff';
+      ctx.beginPath();
+      ctx.arc(d, 0, r * (.035 + i % 3 * .024), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function settle(f, previousY) {
     for (const bank of banks) {
       if (f.y < bank.y - 13 || previousY > bank.y) continue;
       const i = Math.round((f.x - bank.x) / step);
       if (i < 0 || i >= bank.depth.length || f.y < bank.y - bank.depth[i]) continue;
-      if (Math.abs(pointer.y - bank.y) < 12 && Math.abs(pointer.x - f.x) < 42) continue;
+      if (roll?.bank === bank && Math.abs(pointer.x - f.x) < 42) continue;
       for (let j = Math.max(0, i - 1); j <= Math.min(bank.depth.length - 1, i + 1); j++) {
         bank.depth[j] = Math.min(bank.limit[j], bank.depth[j] + (i === j ? 1.4 : .6));
       }
@@ -260,7 +331,7 @@
 
   function paint(now) {
     frame = requestAnimationFrame(paint);
-    const active = Math.abs(wind.spin) > .1;
+    const active = Math.abs(wind.spin) > .1 || (roll && pointer.x !== roll.x);
     if (now - last < 1000 / (active ? 64 : 32) && !dirty) return;
     const dt = Math.min(.06, (now - last) / 1000);
     last = now;
@@ -274,8 +345,10 @@
       followPointer();
     }
     ctx.clearRect(0, 0, width, height);
+    trackRoll();
     for (const bank of banks) drawBank(bank, dt);
     for (const f of flakes) drawFlake(f, dt);
+    drawBall();
     for (let i = powder.length - 1; i >= 0; i--) {
       const p = powder[i];
       p.life -= dt;
