@@ -2301,49 +2301,33 @@ button:active,
 #snowSwitch:not([hidden]) {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
   margin-left: auto;
-  min-height: 33px;
-  padding: 0 7px;
-  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
   background: rgb(255 255 255 / 6%);
   border: 1px solid rgb(255 255 255 / 19%);
-  font: 500 13px/1.5 var(--sans);
-  white-space: nowrap;
   transition: transform 140ms cubic-bezier(.23,1,.32,1), background-color 140ms ease;
 }
 
 #snowSwitch svg {
-  width: 17px;
-  height: 17px;
+  width: 21px;
+  height: 21px;
   stroke: currentColor;
   transition: transform 250ms cubic-bezier(.23,1,.32,1);
 }
 
-#snowSwitch span {
-  width: 23px;
-  padding: 3px;
-  border-radius: 10px;
-  background: #627f7c;
+.mark:not(.ice-controls) #snowSwitch[aria-checked="true"] {
+  background: #c5edf1;
+  color: #164c59;
 }
 
-#snowSwitch span::after {
-  content: "";
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: white;
-  transition: transform 150ms cubic-bezier(.23,1,.32,1);
-}
-
-#snowSwitch[aria-checked="true"] span { background: #b6ecd9; }
-#snowSwitch[aria-checked="true"] span::after { transform: translateX(9px); background: #103b41; }
 #snowSwitch:active { transform: scale(.97); }
 
 @media (pointer: coarse) {
   #snowSwitch { position: relative; }
-  #snowSwitch::after { content: ""; position: absolute; inset: -6px 0; }
+  #snowSwitch::after { content: ""; position: absolute; inset: -4px; }
 }
 
 #snowfall {
@@ -2392,11 +2376,10 @@ button:active,
 
 @media (min-width: 921px) and (max-width: 1120px) and (min-height: 511px) {
   .mark { gap: 6px; font-size: 17px; }
-  #snowSwitch svg { display: none; }
 }
 
 @media (max-width: 920px), (max-height: 510px) {
-  #snowSwitch:not([hidden]) { margin-left: 0; min-height: 36px; }
+  #snowSwitch:not([hidden]) { margin-left: 0; }
 }
 
 @media (max-width: 360px) {
@@ -2412,36 +2395,18 @@ button:active,
 }
 
 /* 桌面薄冰开关。只压低冰壳，保留按钮的点击范围。 */
-.mark.ice-controls {
-  gap: 5px;
-  font-size: 18px;
-}
-
-.ice-controls > svg { width: 23px; }
-
 .ice-controls #snowSwitch {
-  --ice: #9ebfbd;
-  --rim: #557e80;
   --glint: 25%;
   position: relative;
   isolation: isolate;
-  justify-content: space-between;
-  width: 82px;
-  min-height: 36px;
-  padding: 0 7px 0 9px;
   background: transparent;
   border: 0;
-  border-radius: 13px;
-  color: #143e43;
-  font-weight: 600;
   transform: none;
   user-select: none;
 }
 
-.ice-controls #snowSwitch[aria-checked="true"] {
-  --ice: #a4e8ef;
-  --rim: #4896ab;
-}
+.ice-controls #snowSwitch[aria-checked="true"] { color: #164c59; }
+.ice-controls #snowSwitch[aria-checked="false"]::before { opacity: .16; }
 
 .ice-controls #snowSwitch::before {
   content: "";
@@ -2454,10 +2419,10 @@ button:active,
     radial-gradient(ellipse 32px 21px at var(--glint) 0, #fff, transparent),
     linear-gradient(132deg, #ffffff8f 14%, transparent 15% 29%, #ffffff50 30% 36%, transparent 37%),
     linear-gradient(26deg, #ffffff6b 15%, transparent 16% 77%, #fff8 78%),
-    linear-gradient(#f1ffff, var(--ice) 74%, #d7f3f6);
+    linear-gradient(#f1ffff, #a4e8ef 74%, #d7f3f6);
   box-shadow: inset 0 2px 2px #fff, inset 0 -2px 3px #30788842,
-    0 3px var(--rim), 0 5px 7px #00191e55;
-  transition: transform 160ms cubic-bezier(.23,1,.32,1);
+    0 3px #4896ab, 0 5px 7px #00191e55;
+  transition: transform 160ms cubic-bezier(.23,1,.32,1), opacity 120ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2465,36 +2430,7 @@ button:active,
 }
 .ice-controls #snowSwitch.pressing::before { transform: translateY(2px) scale(.98,.91); }
 
-.ice-controls #snowSwitch span {
-  width: 34px;
-  padding: 2px;
-  background: #597677;
-  box-shadow: inset 0 1px 3px #07383e8c, 0 1px #fff9;
-}
-
-.ice-controls #snowSwitch[aria-checked="true"] span { background: #146671; }
-.ice-controls #snowSwitch span::after {
-  width: 16px;
-  height: 16px;
-  background: linear-gradient(#fff 42%, #cbebee);
-  box-shadow: 0 1px 3px #103b416b;
-}
-
-.ice-controls #snowSwitch[aria-checked="true"] span::after { transform: translateX(14px); }
-.ice-controls #snowSwitch svg {
-  display: block;
-  position: absolute;
-  right: 25px;
-  width: 12px;
-  height: 12px;
-  stroke-width: 2;
-  color: #306578;
-  z-index: 1;
-  transform: none;
-  transition: transform 150ms cubic-bezier(.23,1,.32,1);
-}
-
-.ice-controls #snowSwitch[aria-checked="true"] svg { transform: translateX(14px) rotate(60deg); }
+.ice-controls #snowSwitch.pressing svg { transform: translateY(1px) scale(.9); }
 .ice-controls #snowSwitch canvas {
   position: absolute;
   inset: -40px;
@@ -2518,14 +2454,6 @@ button:active,
 #snowSound:active { transform: scale(.95); }
 @media (hover: hover) and (pointer: fine) {
   #snowSound:hover { background: rgb(255 255 255 / 12%); }
-}
-
-@media (max-width: 1120px) {
-  .mark.ice-controls { font-size: 16px; gap: 3px; }
-  .ice-controls > svg { width: 19px; }
-  .ice-controls #snowSwitch { width: 72px; padding-left: 6px; padding-right: 4px; }
-  .ice-controls #snowSwitch svg { right: 22px; }
-  #snowSound:not([hidden]) { width: 23px; }
 }
 
 @media print {
