@@ -1,4 +1,4 @@
-// 飘雪只读题框的可见位置，不参与题单渲染或打卡存储。
+// 飘雪只读组件的可见位置，不参与题单渲染或打卡存储。
 (() => {
   const toggle = document.getElementById('snowSwitch');
   const content = document.getElementById('content');
@@ -18,7 +18,7 @@
   try { preference = localStorage.getItem(key); } catch { /* 本页仍可切换 */ }
 
   const pointer = { x: -500, y: -500 };
-  const wind = { x: 0, y: 0, vx: 0, vy: 0, spin: 0, radius: 0 };
+  const wind = { x: 0, y: 0, vx: 0, vy: 0, spin: 0, radius: 0, motion: 0 };
   const trail = [];
   const flakes = [], powder = [];
   const visible = new Set();
@@ -32,11 +32,12 @@
     pointer.x = pointer.y = -500;
     roll = null;
     trail.length = 0;
-    wind.spin = wind.vx = wind.vy = 0;
+    wind.motion = wind.spin = wind.vx = wind.vy = 0;
   }
 
   // 最近约半秒的轨迹。直线只带风，绕圈时用有向面积判断转向，避免来回划动误触。
   function trackWind(x, y, now) {
+    wind.motion = 1;
     while (trail.length && now - trail[0].t > 460) trail.shift();
     const prev = trail[trail.length - 1];
     if (prev && now - prev.t < 7) return;
@@ -63,8 +64,8 @@
     }
     const radius = Math.max(right - left, bottom - top) / 2;
     const pace = length * 1000 / (now - first.t);
-    if (length < 108 || pace < 320 || Math.hypot(x - first.x, y - first.y) > length * .76
-        || Math.abs(area2) < length * radius * .42) return;
+    if (length < 140 || pace < 460 || Math.hypot(x - first.x, y - first.y) > length * .55
+        || Math.abs(area2) < length * radius * .6) return;
     const blend = Math.abs(wind.spin) < .1 ? 1 : 1 - Math.exp(-elapsed / 75);
     wind.x += ((left + right) / 2 - wind.x) * blend;
     wind.y += ((top + bottom) / 2 - wind.y) * blend;
@@ -102,23 +103,34 @@
     dirty = true;
   }
 
-  // 上沿为较厚的雪帽，题目分隔处只留薄雪。每个位置有高度上限，避免盖住标题。
-  function makeBank(el, span) {
+  // 题框积厚雪，小控件只堆一层薄雪，进度环的积雪沿圆弧分布。
+  function makeBank(el, span, radius) {
     const thick = el.matches('article');
+    const row = el.matches('.task, #focus');
+    const cap = thick ? 13 : row ? 4 : span < 80 ? 5 : 8;
+    const brushSize = Math.min(42, span * .3);
     const phase = random() * 12;
-    const size = Math.floor(span / step) + 1;
+    const size = Math.max(9, Math.ceil(span / step) + 1);
+    const spacing = span / (size - 1);
     const limit = new Float32Array(size);
     const depth = new Float32Array(size);
+    const base = new Float32Array(size);
     for (let i = 0; i < size; i++) {
-      const x = i * step;
+      const x = i * spacing;
+      if (radius) base[i] = radius - Math.sqrt(radius ** 2 - (x - span / 2) ** 2);
       const wave = Math.sin(x / 42 + phase) + .62 * Math.sin(x / 13 - phase)
         + .4 * Math.cos(x / 5 + phase) + .6 * Math.sin(x / 87 - phase);
-      const mound = thick ? 9.6 + 2.7 * wave : 1.4 + 1.9 * wave;
+      const mound = thick ? 9.6 + 2.7 * wave : row ? 1.4 + 1.9 * wave : cap * (.65 + wave * .18);
       const end = Math.min(1, i / 3, (size - 1 - i) / 3);
-      limit[i] = Math.min(thick ? 13 : 4, Math.max(0, mound + random() * 1.6)) * end;
-      depth[i] = limit[i] * .48;
+      limit[i] = Math.min(cap, Math.max(0, mound + random() * 1.6)) * end;
+      depth[i] = limit[i] * (thick || row ? .48 : .76);
     }
-    return { span, thick, depth, limit };
+    return { span, thick, depth, limit, spacing, base, brushSize };
+  }
+
+  function surface(bank, x) {
+    const i = Math.round((x - bank.x) / bank.spacing);
+    return bank.y + (bank.base[i] || 0);
   }
 
   function measure() {
@@ -129,10 +141,13 @@
     for (const el of visible) {
       const rect = el.getBoundingClientRect();
       if (!rect.width || rect.top < -16 || rect.top > height + 16) continue;
-      const span = rect.width - (el.matches('article') ? 14 : 6);
+      const radius = el.id === 'total' ? rect.width / 2 : 0;
+      if (radius && rect.width !== rect.height) continue;
+      const span = radius ? radius * 1.2 : rect.width - (el.matches('article, #snowSwitch') ? 14 : 8);
+      if (span < 12) continue;
       let bank = drifts.get(el);
       if (!bank || bank.span !== span) {
-        bank = makeBank(el, span);
+        bank = makeBank(el, span, radius);
         drifts.set(el, bank);
       }
       bank.x = rect.left + (rect.width - span) / 2;
@@ -147,9 +162,9 @@
     // 成球后，指针移到球身或略微偏离上沿也能继续推。
     const onBall = roll?.r && banks.includes(roll.bank)
       && pointer.x >= roll.bank.x && pointer.x <= roll.bank.x + roll.bank.span
-      && Math.abs(pointer.y - roll.bank.y + roll.r) < roll.r + 13;
+      && Math.abs(pointer.y - surface(roll.bank, pointer.x) + roll.r) < roll.r + 13;
     const bank = onBall ? roll.bank : banks.find(b => pointer.x >= b.x && pointer.x <= b.x + b.span
-      && Math.abs(pointer.y - b.y + 2) < (b.thick ? 12 : 7));
+      && Math.abs(pointer.y - surface(b, pointer.x) + 2) < (b.thick ? 12 : 7));
     if (roll && (roll.bank !== bank || reduced.matches)) {
       const { x, y, r } = roll;
       if (r && !reduced.matches) {
@@ -168,39 +183,42 @@
     }
     roll.prev = roll.x;
     roll.x = pointer.x;
-    roll.y = bank.y;
+    roll.y = surface(bank, roll.x);
     roll.angle += (roll.x - roll.prev) / Math.max(4, roll.r);
   }
 
   function drawBank(bank, dt) {
-    const { x, y, depth, limit, thick } = bank;
+    const { x, y, depth, limit, thick, spacing, base, brushSize } = bank;
     const brush = roll?.bank === bank;
     const from = brush ? Math.min(roll.prev, roll.x) : 0;
     const to = brush ? Math.max(roll.prev, roll.x) : 0;
     ctx.beginPath();
-    ctx.moveTo(x, y);
+    ctx.moveTo(x, y + base[0]);
     for (let i = 1; i < depth.length; i++) {
-      const px = x + i * step;
+      const px = x + i * spacing;
       const distance = Math.max(0, from - px, px - to);
-      if (brush && distance < 42) {
-        const remaining = Math.min(depth[i], limit[i] * (distance / 42) ** 2);
+      if (brush && distance < brushSize) {
+        const remaining = Math.min(depth[i], limit[i] * (distance / brushSize) ** 2);
         const removed = depth[i] - remaining;
         if (removed > 1 && powder.length < 60 && random() < .24) {
           const vx = Math.max(-90, Math.min(90, (px - pointer.x) * 2));
-          powder.push({ x: px, y: y - depth[i], vx, vy: -25 - random() * 42, life: .55 });
+          powder.push({ x: px, y: y + base[i] - depth[i], vx, vy: -25 - random() * 42, life: .55 });
         }
-        if (roll.x !== roll.prev) roll.area += removed * step;
+        if (roll.x !== roll.prev) roll.area += removed * spacing;
         depth[i] = remaining;
       } else {
         depth[i] = Math.min(limit[i], depth[i] + dt * (thick ? .48 : .2));
       }
-      const mid = (depth[i - 1] + depth[i]) / 2;
-      ctx.quadraticCurveTo(px - step, y - depth[i - 1], px - step / 2, y - mid);
+      const prev = base[i - 1] - depth[i - 1];
+      ctx.quadraticCurveTo(px - spacing, y + prev, px - spacing / 2, y + (prev + base[i] - depth[i]) / 2);
     }
-    ctx.lineTo(x + bank.span, y);
+    ctx.lineTo(x + bank.span, y + base[0]);
     ctx.strokeStyle = thick ? '#b1d1db' : '#d1e4ea';
     ctx.lineWidth = 1;
     ctx.stroke();
+    if (base[0]) {
+      for (let i = base.length - 2; i >= 0; i--) ctx.lineTo(x + i * spacing, y + base[i]);
+    }
     const snow = ctx.createLinearGradient(0, y - 4, 0, y + 1);
     snow.addColorStop(0, '#ffffff');
     snow.addColorStop(1, thick ? '#cae4f0' : '#e6f4fa');
@@ -211,7 +229,7 @@
   function drawBall() {
     if (!roll || !roll.area || (!roll.r && Math.abs(roll.x - roll.start) < 10)) return;
     // 半径随实际收集的雪量增长，在已经扫空的地方来回滚不会凭空长大。
-    const r = roll.r = Math.min(26, Math.sqrt(9 + roll.area * .13));
+    const r = roll.r = Math.sqrt(9 + roll.area * .13);
     ctx.save();
     ctx.globalAlpha = 1;
     ctx.translate(roll.x, roll.y - r);
@@ -244,10 +262,10 @@
 
   function settle(f, previousY) {
     for (const bank of banks) {
-      if (f.y < bank.y - 13 || previousY > bank.y) continue;
-      const i = Math.round((f.x - bank.x) / step);
-      if (i < 0 || i >= bank.depth.length || f.y < bank.y - bank.depth[i]) continue;
-      if (roll?.bank === bank && Math.abs(pointer.x - f.x) < 42) continue;
+      if (f.y < bank.y - 13 || previousY > bank.y + bank.base[0]) continue;
+      const i = Math.round((f.x - bank.x) / bank.spacing);
+      if (i < 0 || i >= bank.depth.length || f.y < bank.y + bank.base[i] - bank.depth[i]) continue;
+      if (roll?.bank === bank && Math.abs(pointer.x - f.x) < bank.brushSize) continue;
       for (let j = Math.max(0, i - 1); j <= Math.min(bank.depth.length - 1, i + 1); j++) {
         bank.depth[j] = Math.min(bank.limit[j], bank.depth[j] + (i === j ? 1.4 : .6));
       }
@@ -258,17 +276,17 @@
 
   function drawFlake(f, dt) {
     const dx = pointer.x - f.x, dy = pointer.y - f.y;
-    const reach = Math.max(0, 1 - Math.hypot(dx, dy) / 215) ** 2;
-    // 静止时仍然慢慢落下，移动时能沿手势带起雪花。
-    const pullX = dx * reach * 3.4;
-    const pullY = Math.max(-f.speed * .8, dy * reach * 1.5);
+    // 普通移动只轻扰近处的雪花。指针停下时引力衰减，雪花不会聚在光标周围。
+    const reach = Math.max(0, 1 - Math.hypot(dx, dy) / 135) ** 2;
+    const pullX = dx * reach * .6 * wind.motion;
+    const pullY = dy * reach * .25 * wind.motion;
     const rx = f.x - wind.x, ry = f.y - wind.y;
     const falloff = wind.spin ? Math.max(0, 1 - (rx * rx + ry * ry) / wind.radius ** 2) : 0;
     const angular = wind.spin * falloff * 6;
     const lift = Math.min(1, Math.abs(angular) / 2);
     const ease = 1 - Math.exp(-dt * (8 + lift * 9));
-    const vx = (pullX + wind.vx * reach * .32) * (1 - lift) - ry * angular - rx * lift * 1.35;
-    const vy = (pullY + wind.vy * reach * .32) * (1 - lift) + rx * angular - (ry * 1.35 + f.speed) * lift;
+    const vx = (pullX + wind.vx * reach * .045) * (1 - lift) - ry * angular - rx * lift * 1.35;
+    const vy = (pullY + wind.vy * reach * .045) * (1 - lift) + rx * angular - (ry * 1.35 + f.speed) * lift;
     f.vx += (vx - f.vx) * ease;
     f.vy += (vy - f.vy) * ease;
     const previousY = f.y;
@@ -336,8 +354,9 @@
     const dt = Math.min(.06, (now - last) / 1000);
     last = now;
     time += dt;
-    wind.vx *= Math.exp(-dt * 6);
-    wind.vy *= Math.exp(-dt * 6);
+    wind.motion *= Math.exp(-dt * 3.5);
+    wind.vx *= Math.exp(-dt * 10);
+    wind.vy *= Math.exp(-dt * 10);
     wind.spin *= Math.exp(-dt * 1.7);
     if (Math.abs(wind.spin) < .01) wind.spin = 0;
     if (dirty) {
@@ -390,7 +409,10 @@
   function observeRows() {
     observer.disconnect();
     visible.clear();
-    content.querySelectorAll('article, .task, #focus').forEach(el => observer.observe(el));
+    document.querySelectorAll([
+      'article', '.task', '#focus', '.practice', '#mark', '#focus .go > a',
+      '.search', '#templates', '#filters', '#jump', '#snowSwitch', '#total', '#nav [aria-pressed="true"]'
+    ].join(',')).forEach(el => observer.observe(el));
     dirty = true;
   }
   const listChanges = new MutationObserver(records => {
@@ -439,6 +461,7 @@
   });
   window.addEventListener('blur', clearPointer);
   window.addEventListener('scroll', () => { dirty = true; }, { passive: true });
+  sidebar.addEventListener('scroll', () => { dirty = true; }, { passive: true });
   window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', pauseOrPlay);
   new MutationObserver(pauseOrPlay).observe(dialog, { attributes: true, attributeFilter: ['open'] });
