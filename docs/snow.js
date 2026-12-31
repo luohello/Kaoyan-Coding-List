@@ -18,6 +18,8 @@
   try { preference = localStorage.getItem(key); } catch { /* 本页仍可切换 */ }
 
   const pointer = { x: -500, y: -500 };
+  const wind = { x: 0, y: 0, vx: 0, vy: 0, spin: 0, radius: 0 };
+  const trail = [];
   const flakes = [], powder = [];
   const visible = new Set();
   const drifts = new WeakMap();
@@ -25,6 +27,50 @@
   let enabled = false, dirty = true, frame = 0, last = 0, time = 0;
   const random = Math.random;
   const step = 5;
+
+  function clearPointer() {
+    pointer.x = pointer.y = -500;
+    trail.length = 0;
+    wind.spin = wind.vx = wind.vy = 0;
+  }
+
+  // 最近约半秒的轨迹。直线只带风，绕圈时用有向面积判断转向，避免来回划动误触。
+  function trackWind(x, y, now) {
+    while (trail.length && now - trail[0].t > 460) trail.shift();
+    const prev = trail[trail.length - 1];
+    if (prev && now - prev.t < 7) return;
+    trail.push({ x, y, t: now });
+    if (!prev) return;
+    const elapsed = now - prev.t;
+    const dx = x - prev.x, dy = y - prev.y;
+    const speed = Math.min(1000 / elapsed, 1400 / Math.max(1, Math.hypot(dx, dy)));
+    const mix = 1 - Math.exp(-elapsed / 48);
+    wind.vx += (dx * speed - wind.vx) * mix;
+    wind.vy += (dy * speed - wind.vy) * mix;
+    if (trail.length < 6) return;
+
+    const first = trail[0];
+    let left = x, right = x, top = y, bottom = y, area2 = 0, length = 0;
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1], b = trail[i];
+      left = Math.min(left, a.x);
+      right = Math.max(right, a.x);
+      top = Math.min(top, a.y);
+      bottom = Math.max(bottom, a.y);
+      length += Math.hypot(b.x - a.x, b.y - a.y);
+      area2 += (a.x - first.x) * (b.y - first.y) - (a.y - first.y) * (b.x - first.x);
+    }
+    const radius = Math.max(right - left, bottom - top) / 2;
+    const pace = length * 1000 / (now - first.t);
+    if (length < 108 || pace < 320 || Math.hypot(x - first.x, y - first.y) > length * .76
+        || Math.abs(area2) < length * radius * .42) return;
+    const blend = Math.abs(wind.spin) < .1 ? 1 : 1 - Math.exp(-elapsed / 75);
+    wind.x += ((left + right) / 2 - wind.x) * blend;
+    wind.y += ((top + bottom) / 2 - wind.y) * blend;
+    wind.radius = 190 + Math.min(135, radius);
+    const target = Math.sign(area2) * Math.min(1, pace / 900);
+    wind.spin += (target - wind.spin) * blend;
+  }
 
   function flake() {
     const depth = random();
@@ -141,16 +187,25 @@
 
   function drawFlake(f, dt) {
     const dx = pointer.x - f.x, dy = pointer.y - f.y;
-    const pull = 1.2 * Math.max(0, 1 - Math.hypot(dx, dy) / 155) ** 2;
-    const ease = 1 - Math.exp(-dt * 5);
-    f.vx += (dx * pull - f.vx) * ease;
-    f.vy += (dy * pull * .38 - f.vy) * ease;
+    const reach = Math.max(0, 1 - Math.hypot(dx, dy) / 215) ** 2;
+    // 静止时仍然慢慢落下，移动时能沿手势带起雪花。
+    const pullX = dx * reach * 3.4;
+    const pullY = Math.max(-f.speed * .8, dy * reach * 1.5);
+    const rx = f.x - wind.x, ry = f.y - wind.y;
+    const falloff = wind.spin ? Math.max(0, 1 - (rx * rx + ry * ry) / wind.radius ** 2) : 0;
+    const angular = wind.spin * falloff * 6;
+    const lift = Math.min(1, Math.abs(angular) / 2);
+    const ease = 1 - Math.exp(-dt * (8 + lift * 9));
+    const vx = (pullX + wind.vx * reach * .32) * (1 - lift) - ry * angular - rx * lift * 1.35;
+    const vy = (pullY + wind.vy * reach * .32) * (1 - lift) + rx * angular - (ry * 1.35 + f.speed) * lift;
+    f.vx += (vx - f.vx) * ease;
+    f.vy += (vy - f.vy) * ease;
     const previousY = f.y;
     f.x += (f.vx + 4 + 12 * Math.sin(time * .88 + f.phase)) * dt;
     f.y += (f.speed + f.vy) * dt;
     if (f.x > width + 6) f.x = -6;
     if (f.x < -6) f.x = width + 6;
-    if (f.y > height + 6 || settle(f, previousY)) {
+    if (f.y > height + 6 || f.y < -80 || (lift < .2 && f.y > previousY && settle(f, previousY))) {
       // 从不同景深补入雪花，第一排题框下方也能继续飘雪。
       f.y = f.y > height + 6 || random() < .18 ? -6 : random() * height;
       f.x = random() * width;
@@ -159,7 +214,16 @@
     }
     const dark = f.x < side.right && f.y < side.bottom;
     f.opacity = Math.min(1, f.opacity + dt * 2);
-    ctx.globalAlpha = f.opacity * (dark ? .62 : .52);
+    if (lift > .3) {
+      // 只在雪旋内画十几毫秒的拖尾，离开后恢复清晰的雪点。
+      ctx.globalAlpha = f.opacity * lift * .42;
+      ctx.beginPath();
+      ctx.moveTo(f.x - f.vx * .019, f.y - (f.vy + f.speed) * .019);
+      ctx.lineTo(f.x, f.y);
+      ctx.strokeStyle = dark ? '#e5ffff' : '#65abc5';
+      ctx.stroke();
+    }
+    ctx.globalAlpha = f.opacity * ((dark ? .62 : .52) + lift * .34);
     ctx.beginPath();
     if (f.crystal) {
       ctx.save();
@@ -170,15 +234,15 @@
         ctx.moveTo(-1.7, -4.7); ctx.lineTo(0, -3); ctx.lineTo(1.7, -4.7);
         ctx.rotate(Math.PI / 3);
       }
-      ctx.strokeStyle = dark ? '#fff' : '#78b4cd';
+      ctx.strokeStyle = dark ? '#fff' : lift > .25 ? '#4e9fbd' : '#78b4cd';
       ctx.stroke();
       ctx.restore();
     } else {
       ctx.arc(f.x, f.y, f.radius, 0, 2 * Math.PI);
-      ctx.fillStyle = dark || f.radius > 1.65 ? '#fff' : '#8ab8cc';
+      ctx.fillStyle = dark || f.radius > 1.65 ? '#fff' : lift > .25 ? '#559dbb' : '#8ab8cc';
       ctx.fill();
       if (!dark && f.radius > 1.65) {
-        ctx.strokeStyle = '#bcdae6';
+        ctx.strokeStyle = lift > .25 ? '#68aaca' : '#bcdae6';
         ctx.stroke();
       }
     }
@@ -196,10 +260,15 @@
 
   function paint(now) {
     frame = requestAnimationFrame(paint);
-    if (now - last < 1000 / 32 && !dirty) return;
+    const active = Math.abs(wind.spin) > .1;
+    if (now - last < 1000 / (active ? 64 : 32) && !dirty) return;
     const dt = Math.min(.06, (now - last) / 1000);
     last = now;
     time += dt;
+    wind.vx *= Math.exp(-dt * 6);
+    wind.vy *= Math.exp(-dt * 6);
+    wind.spin *= Math.exp(-dt * 1.7);
+    if (Math.abs(wind.spin) < .01) wind.spin = 0;
     if (dirty) {
       measure();
       followPointer();
@@ -228,7 +297,7 @@
   function pauseOrPlay() {
     cancelAnimationFrame(frame);
     if (!enabled || document.hidden || dialog.open) {
-      pointer.x = pointer.y = -500;
+      clearPointer();
       if (art) art.el.style.transform = '';
       return;
     }
@@ -288,12 +357,14 @@
     if (!enabled || dialog.open || e.pointerType !== 'mouse') return;
     pointer.x = e.clientX;
     pointer.y = e.clientY;
+    if (!reduced.matches) trackWind(pointer.x, pointer.y, e.timeStamp);
     followPointer();
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => {
-    pointer.x = pointer.y = -500;
+    clearPointer();
     followPointer();
   });
+  window.addEventListener('blur', clearPointer);
   window.addEventListener('scroll', () => { dirty = true; }, { passive: true });
   window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', pauseOrPlay);
