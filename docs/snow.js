@@ -4,6 +4,7 @@
   const content = document.getElementById('content');
   const dialog = document.getElementById('modal');
   const sidebar = document.querySelector('aside');
+  const nav = document.getElementById('nav');
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx || !window.IntersectionObserver || !window.ResizeObserver) return;
@@ -21,6 +22,8 @@
   const wind = { vx: 0, vy: 0 };
   let lastMove = null;
   const flakes = [], powder = [];
+  const falling = [];
+  let chapter, landing;
   const visible = new Set();
   const drifts = new WeakMap();
   let width, height, side, art, roll, banks = [];
@@ -108,12 +111,92 @@
     return bank.y + (bank.base[i] || 0);
   }
 
+  // 原章节的雪按实际厚度散开。坐标相对侧栏内容，滚动目录时仍能落到正确的行。
+  function changeChapter(next) {
+    const old = drifts.get(chapter);
+    const rect = chapter?.getBoundingClientRect();
+    drifts.delete(chapter);
+    chapter = next;
+    if (!old || !rect.width || !next || reduced.matches) return;
+    const x = rect.left - side.left + (rect.width - old.span) / 2;
+    const y = rect.top - side.top + sidebar.scrollTop + 1;
+    const phase = random() * Math.PI * 2;
+    for (let i = 1; i < old.depth.length - 1; i++) {
+      const h = old.depth[i];
+      if (h < .25) continue;
+      falling.push({
+        x: x + i * old.spacing, y, h, vx: (random() - .5) * 33,
+        vy: 0, gravity: 880 + random() * 540,
+        age: -.045 * (1 + Math.sin(i * .52 + phase)) - random() * .055,
+        turn: (random() - .5) * 5
+      });
+    }
+  }
+
+  // 每帧用当前选中的章节接雪。连续切换时，已经落空的雪不会倒飞。
+  function drawFalling(dt) {
+    if (!falling.length) return;
+    if (!chapter || reduced.matches) {
+      falling.length = 0;
+      return;
+    }
+    const offset = side.top - sidebar.scrollTop;
+    for (let k = falling.length - 1; k >= 0; k--) {
+      const p = falling[k];
+      const previous = p.y + offset;
+      p.age += dt;
+      if (p.age > 0) {
+        p.x += p.vx * dt;
+        p.vy += p.gravity * dt;
+        p.y += p.vy * dt;
+      }
+      const x = side.left + p.x, y = p.y + offset;
+      if (landing && previous <= landing.y && y >= landing.y - 8) {
+        const i = Math.round((x - landing.x) / landing.spacing);
+        if (i >= 0 && i < landing.depth.length && y >= landing.y - landing.depth[i]) {
+          const { depth, limit } = landing;
+          for (let j = Math.max(0, i - 1); j <= Math.min(depth.length - 1, i + 1); j++) {
+            depth[j] = Math.min(limit[j], depth[j] + p.h * (i === j ? .6 : .2));
+          }
+          if (random() < .23 && powder.length < 60) {
+            powder.push({ x, y: landing.y - depth[i], vx: p.vx * 2, vy: -25 - random() * 24, life: .31 });
+          }
+          falling.splice(k, 1);
+          continue;
+        }
+      }
+      if (y > side.bottom + 10 || p.age > 1.8) {
+        falling.splice(k, 1);
+        continue;
+      }
+      // 松落后逐渐碎成较轻的雪粒，掠过目录文字时仍能看清章名。
+      const crumble = Math.min(1, Math.max(0, p.age) * 5);
+      ctx.globalAlpha = 1 - .38 * crumble;
+      ctx.fillStyle = '#eefbff';
+      ctx.beginPath();
+      ctx.ellipse(x, y - p.h / 2, 2.65 - .8 * crumble, Math.max(.55, p.h / 2),
+        Math.max(0, p.age) * p.turn, 0, Math.PI * 2);
+      ctx.fill();
+      if (p.h > 3 && crumble > 0) {
+        ctx.beginPath();
+        ctx.arc(x - p.vx * p.age * .5, y - p.h - p.vy * .022, .9 * crumble, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function measure() {
     side = sidebar.getBoundingClientRect();
+    const next = nav.offsetHeight ? nav.querySelector('[aria-pressed="true"]') : null;
+    const changed = chapter !== next;
+    if (changed) changeChapter(next);
+    landing = null;
     const illustration = content.querySelector('.practice-art');
     art = illustration && { el: illustration, box: illustration.parentElement.getBoundingClientRect() };
     banks = [];
-    for (const el of visible) {
+    // 目录不等异步可见性回调，以免短距离切换时错过落点。
+    for (const el of chapter ? [...visible, chapter] : visible) {
       const rect = el.getBoundingClientRect();
       if (!rect.width || rect.top < -16 || rect.top > height + 16) continue;
       const radius = el.id === 'total' ? rect.width / 2 : 0;
@@ -127,6 +210,10 @@
       }
       bank.x = rect.left + (rect.width - span) / 2;
       bank.y = rect.top + (bank.thick ? 2 : 1);
+      if (el === chapter) {
+        if (changed && falling.some(p => p.y + side.top - sidebar.scrollTop < bank.y)) bank.depth.fill(0);
+        landing = bank;
+      }
       banks.push(bank);
     }
     dirty = false;
@@ -310,7 +397,7 @@
 
   function paint(now) {
     frame = requestAnimationFrame(paint);
-    const active = roll && pointer.x !== roll.x;
+    const active = falling.length || (roll && pointer.x !== roll.x);
     if (now - last < 1000 / (active ? 64 : 32) && !dirty) return;
     const dt = Math.min(.06, (now - last) / 1000);
     last = now;
@@ -322,6 +409,7 @@
       followPointer();
     }
     ctx.clearRect(0, 0, width, height);
+    drawFalling(dt);
     trackRoll();
     for (const bank of banks) drawBank(bank, dt);
     for (const f of flakes) drawFlake(f, dt);
@@ -369,7 +457,7 @@
     visible.clear();
     document.querySelectorAll([
       'article', '.task', '#focus', '.practice', '#mark', '#focus .go > a',
-      '.search', '#templates', '#filters', '#jump', '#snowSwitch', '#total', '#nav [aria-pressed="true"]'
+      '.search', '#templates', '#filters', '#jump', '#snowSwitch', '#total'
     ].join(',')).forEach(el => observer.observe(el));
     dirty = true;
   }
@@ -396,6 +484,8 @@
       layoutChanges.disconnect();
       visible.clear();
       banks = [];
+      chapter = landing = null;
+      falling.length = 0;
       powder.length = 0;
       ctx.clearRect(0, 0, width || 0, height || 0);
     }
