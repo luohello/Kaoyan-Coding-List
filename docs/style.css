@@ -145,8 +145,9 @@ aside {
 .mark {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 0 8px;
+  gap: 8px;
+  padding: 0;
+  white-space: nowrap;
   font-size: 20px;
   font-weight: 600;
 }
@@ -2294,6 +2295,124 @@ h3 {
 button:active,
 .go a:active {
   filter: brightness(0.93);
+}
+
+/* 飘雪与独立的本地开关 */
+#snowSwitch:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  min-height: 33px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 19%);
+  font: 500 13px/1.5 var(--sans);
+  white-space: nowrap;
+  transition: transform 140ms cubic-bezier(.23,1,.32,1), background-color 140ms ease;
+}
+
+#snowSwitch svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  transition: transform 250ms cubic-bezier(.23,1,.32,1);
+}
+
+#snowSwitch span {
+  width: 23px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #627f7c;
+}
+
+#snowSwitch span::after {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 150ms cubic-bezier(.23,1,.32,1);
+}
+
+#snowSwitch[aria-checked="true"] span { background: #b6ecd9; }
+#snowSwitch[aria-checked="true"] span::after { transform: translateX(9px); background: #103b41; }
+#snowSwitch:active { transform: scale(.97); }
+
+@media (pointer: coarse) {
+  #snowSwitch { position: relative; }
+  #snowSwitch::after { content: ""; position: absolute; inset: -6px 0; }
+}
+
+#snowfall {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 题目和操作文字在近景雪花前，顶部积雪仍可跨过题框的边线。 */
+.winter :where(.task-body, .actions, .fg, .topic > *, .chapter, .topline, .toolbar) {
+  position: relative;
+  z-index: 3;
+}
+
+.winter #fold { z-index: 4; }
+
+:root.winter {
+  --page: #eaf2f5;
+  --surface-soft: #e1eff2;
+  --surface-recess: #dce9ed;
+  --edge: #ccdee4;
+  --edge-soft: #dbe9ed;
+  --pine: #103b41;
+  --pine-track: #37636a;
+  --pine-hover: #215158;
+  --pine-ring: #a3e7d7;
+  --pine-active: #bdece1;
+  --pine-bar: #92dcca;
+}
+
+.winter article {
+  box-shadow: 0 1px 2px rgb(20 64 78 / 4%), 0 5px 14px rgb(20 64 78 / 4%);
+}
+
+.winter ::selection { background: #bbe9e4; color: #103b41; }
+
+@media (min-width: 921px) and (min-height: 511px) {
+  .winter aside {
+    background: var(--pine) url("winter.svg") center 61px / 100% 160px no-repeat;
+    background-attachment: local;
+  }
+}
+
+@media (min-width: 921px) and (max-width: 1120px) and (min-height: 511px) {
+  .mark { gap: 6px; font-size: 17px; }
+  #snowSwitch svg { display: none; }
+}
+
+@media (max-width: 920px), (max-height: 510px) {
+  #snowSwitch:not([hidden]) { margin-left: 0; min-height: 36px; }
+}
+
+@media (max-width: 360px) {
+  .submark { display: none; }
+  #snowSwitch:not([hidden]) { margin-left: auto; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #snowSwitch:hover { background: rgb(255 255 255 / 15%); }
+  #snowSwitch:hover svg { transform: rotate(30deg); }
+  .winter .task:hover { background-color: #f3fbfc; }
+  .winter .practice-art { transition: transform 180ms cubic-bezier(.23,1,.32,1); }
+}
+
+@media print {
+  #snowfall, #snowSwitch:not([hidden]) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
