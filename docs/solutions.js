@@ -332,6 +332,54 @@ const solutionFiles = {
     "files": [
       "02/2.4-P1226.md"
     ]
+  },
+  "2.5/LC 509": {
+    "methods": [
+      {
+        "note": "## 思路\n\n朴素算法，模拟斐波那契数列递推公式，时间复杂度 $O(n)$\n\n$$\nF(0)=0,\\qquad F(1)=1\n$$\n\n$$\nF(n)=F(n-1)+F(n-2)\\;(n\\ge 2)\n$$",
+        "complexity": "## 复杂度\n\n时间复杂度为 $O(n)$。从第 2 项递推到第 $n$ 项，每轮做一次加法，再更新前两项。$n\\le 1$ 时直接返回。",
+        "code": [
+          {
+            "lang": "cpp",
+            "text": "class Solution {\npublic:\n    int fib(int n) {\n        if(n<=1)return n;\n        int a=0,b=1;\n        for(int i=2;i<=n;i++){\n            int c=a+b;\n            a=b;\n            b=c;\n        }\n        return b;\n    }\n};",
+            "path": "02/2.5-LC509_s1.md"
+          }
+        ],
+        "files": [
+          "02/2.5-LC509_s1.md"
+        ],
+        "title": "朴素递推"
+      },
+      {
+        "note": "## 思路\n\n假设 $N$ 过大，例如 $10^{18}$，直接模拟显然不可行\n\n这道力扣题的 $n$ 最大只有 $30$，用第一种解法就够了。这里先拿同一个递推式练习，下一道 P1962 就会用到这么大的下标。\n\n接下来介绍矩阵快速幂这一知识点\n\n我们假设递推公式为\n\n$$\nF(n)=\\sum_{j=1}^{k} c_j F(n-j)\n$$\n\n这里的 $c_1,c_2,\\ldots,c_k$ 是固定的系数。比如斐波那契数列每一项都等于前两项之和，所以 $k=2$，两个系数都是 $1$。\n\n假设 $F(n)$ 依赖 $F(n-1)\\sim F(n-k)$，则我们写出向量\n\n$$\nx_n=\n\\begin{bmatrix}\nF(n)\\\\\nF(n-1)\\\\\n\\vdots\\\\\nF(n-k+1)\n\\end{bmatrix}\n$$\n\n为什么把这几项放在一起？要算下一项，只知道当前这一项还不够。拿斐波那契数列来说，已知相邻两项 $3$ 和 $2$，往前算一步，就得把它们更新成 $5$ 和 $3$。对应到第一种解法，正好是一次循环做的事。\n\n$$\n\\begin{bmatrix}3\\\\2\\end{bmatrix}\n\\longrightarrow\n\\begin{bmatrix}3+2\\\\3\\end{bmatrix}\n=\n\\begin{bmatrix}5\\\\3\\end{bmatrix}\n$$\n\n### 矩阵里的数怎么填？\n\n第一行要算出新的一项，就把递推式的系数填进去。第二行要把原来的第一项留下来，就用 $1$ 乘第一项、用 $0$ 乘第二项。\n\n$$\n\\begin{bmatrix}1&1\\\\1&0\\end{bmatrix}\n\\begin{bmatrix}3\\\\2\\end{bmatrix}\n=\n\\begin{bmatrix}1\\times3+1\\times2\\\\1\\times3+0\\times2\\end{bmatrix}\n$$\n\n推广到前 $k$ 项，第一行依次填 $c_1,\\ldots,c_k$。从第二行开始，每一行只负责把旧向量中的一项往下移一格，所以第 $i$ 行只在第 $i-1$ 列填 $1$，其余位置填 $0$。\n\n最终得到系数矩阵 $A$，只要这个右乘该矩阵，则右侧向量可以通过矩阵运算得到左侧向量\n\n这里把向量写成一列，放在矩阵的右边。按矩阵乘法的术语，是 $A$ 左乘列向量 $x_{n-1}$，顺序如下。\n\n$$\n\\underbrace{\\begin{bmatrix}F(n)\\\\F(n-1)\\end{bmatrix}}_{x_n}\n=\n\\underbrace{\\begin{bmatrix}1&1\\\\1&0\\end{bmatrix}}_{A}\n\\underbrace{\\begin{bmatrix}F(n-1)\\\\F(n-2)\\end{bmatrix}}_{x_{n-1}}\n$$\n\n### 为什么是矩阵的幂？\n\n每做一次递推，左边就多乘一个相同的 $A$。如果把初始状态编号为 $0$，从它出发连续做 $n$ 次递推，\n\n得到 $x_n=Ax_{n-1}=\\cdots=A^n x_0$\n\n矩阵乘法满足结合律，所以连续乘两次 $A$ 可以合成一次乘 $A^2$。把 $A^2$ 再平方一次，就能一次走四步。\n\n我们发现 $A^n$ 形式有些类似于快速幂能够求解的形式 $a^b$，是否可以将 $a$ 作为 $m\\times m$ 矩阵元素呢，答案是可以的\n\n因此我们原样保留快速幂的算法和源代码：\n\n```cpp\n    int res=1;//\n        while(b){\n            if(b&1)res*=a;//位运算，b对应的二进制位是否为1\n            a=(a*a);//第m+1次循环a的权重一定需要对应的a^(1<<(m))\n            b>>=1;\n        }\n```\n\n只不过将运算的元素 $a$ 换成系数矩阵 $A$，将原有的单位 $1$ 换成单位矩阵 $E$，乘法法则换成矩阵的乘法，我们就得到了矩阵快速幂：\n\n求解 $A^b$\n\n```cpp\n    struct matrix res=E;//单位矩阵\n        while(b){\n            if(b&1)res=matmul(res,A);//矩阵乘法封装成一个函数\n            A=matmul(A,A);\n            b>>=1;\n        }\n```\n\n单位矩阵 $E$ 的主对角线都是 $1$，其余位置都是 $0$。因为 $EA=AE=A$，它在矩阵乘法里就和普通乘法里的 $1$ 一样。下面的完整代码直接用变量 `E` 存放累乘结果。\n\n### 代码里为什么传入 n - 1？\n\n前面说的是从初始状态出发走几步。代码里用的是 $F(1)=1$ 和 $F(0)=0$，所以起点已经是 $x_1$。从第 $1$ 项走到第 $n$ 项，只需要走 $n-1$ 步。\n\n$$\n\\begin{bmatrix}F(n)\\\\F(n-1)\\end{bmatrix}\n=A^{n-1}\\begin{bmatrix}1\\\\0\\end{bmatrix}\n$$\n\n例如求 $F(5)$，先平方两次算出 $A^4$，再乘初始向量。\n\n$$\n\\begin{bmatrix}5&3\\\\3&2\\end{bmatrix}\n\\begin{bmatrix}1\\\\0\\end{bmatrix}\n=\\begin{bmatrix}5\\\\3\\end{bmatrix}\n$$\n\n只看第一行，答案就是 $5\\times1+3\\times0=5$。这也解释了代码最后为什么只取矩阵的第一行。$n=0$ 或 $n=1$ 时，直接返回初值。",
+        "complexity": "## 复杂度\n\n每轮把指数右移一位，最多做两次矩阵乘法。本题的矩阵固定为 $2\\times2$，每次相乘耗时 $O(1)$，因此 $n\\ge 2$ 时的时间复杂度为 $O(\\log n)$。$n\\le 1$ 时耗时 $O(1)$。",
+        "code": [
+          {
+            "lang": "cpp",
+            "text": "struct matrix{\n    int mat[5][5];\n};\nclass Solution {\n    //矩阵乘法\n    struct matrix matmul(matrix a,matrix b){\n        matrix c;\n        memset(c.mat,0,sizeof(c.mat));\n        for(int i=0;i<2;i++)\n            for(int j=0;j<2;j++)\n                for(int k=0;k<2;k++){\n                    c.mat[i][j]+=a.mat[i][k]*b.mat[k][j];\n                }\n        return c;\n    }\n    //矩阵快速幂核心算法\n    struct matrix qpow(struct matrix a,int b){\n        struct matrix E;\n        memset(E.mat,0,sizeof(E.mat));\n        E.mat[0][0]=E.mat[1][1]=1;\n        while(b){\n            if(b&1)E=matmul(E,a);\n            a=matmul(a,a);\n            b>>=1;\n        }\n        return E;\n    }\npublic:\n    int fib(int n) {\n        if(n<=1)return n;\n        matrix A;\n        //初始化系数矩阵\n        A.mat[0][0]=A.mat[0][1]=A.mat[1][0]=1;\n        A.mat[1][1]=0;\n        A=qpow(A,n-1);\n\n        //模拟矩阵和向量的乘法，初始值分别为1和0，因为比较简单就没有用循环\n        int ans=A.mat[0][0]*1+A.mat[0][1]*0;\n        return ans;\n    }\n};",
+            "path": "02/2.5-LC509_s2.md"
+          }
+        ],
+        "files": [
+          "02/2.5-LC509_s2.md"
+        ],
+        "title": "矩阵快速幂"
+      }
+    ]
+  },
+  "2.5/P1962": {
+    "note": "## 思路\n\n只要会了矩阵快速幂，这种给定递推式的妥妥的模板题，灰常简单！\n\n这道题是对应的leetcode的翻版，具体的算法原理解析可以看看上一道题的解析，这道题主要注意一下随时取模以及开longlong保证容纳大数据就行\n\n$$\nA=\\begin{bmatrix}1&1\\\\1&0\\end{bmatrix},\n\\qquad p=10^9+7\n$$\n\n$$\nF(n)\\equiv (A^{n-1})_{1,1}\\pmod p\n$$\n\n这里的下标从 $1$ 开始，矩阵左上角的元素对应代码中的 `A.mat[0][0]`。",
+    "complexity": "## 复杂度\n\n时间复杂度为 $O(\\log n)$。指数 $n-1$ 每轮右移一位，每轮最多做两次 $2\\times2$ 矩阵乘法，乘法和取模的次数都有固定上限。$n=1$ 时直接返回。",
+    "code": [
+      {
+        "lang": "cpp",
+        "text": "#include<bits/stdc++.h>\n#define ll unsigned long long\n#define MOD 1000000007\nusing namespace std;\nstruct matrix{\n    ll mat[5][5];\n};\nll n;\n//矩阵乘法\n//注意随时取模即可\nstruct matrix matmul(matrix a,matrix b){\n    matrix c;\n    memset(c.mat,0,sizeof(c.mat));\n    for(int i=0;i<2;i++)\n        for(int j=0;j<2;j++)\n            for(int k=0;k<2;k++){\n                c.mat[i][j]=(c.mat[i][j]+(a.mat[i][k]*b.mat[k][j])%MOD)%MOD;\n            }\n    return c;\n}\n//矩阵快速幂核心算法\n//注意随时开longlong\nstruct matrix qpow(struct matrix a,ll b){\n    struct matrix E;\n    memset(E.mat,0,sizeof(E.mat));\n    E.mat[0][0]=E.mat[1][1]=1;\n    while(b){\n        if(b&1)E=matmul(E,a);\n        a=matmul(a,a);\n        b>>=1;\n    }\n    return E;\n}\nll solve(){\n    if(n<=1)return n;\n    matrix A;\n    //初始化系数矩阵\n    A.mat[0][0]=A.mat[0][1]=A.mat[1][0]=1;\n    A.mat[1][1]=0;\n    A=qpow(A,n-1);\n    ll ans=(A.mat[0][0]*1+A.mat[0][1]*0)%MOD;\n    return ans;\n}\nint main(){\n    cin>>n;\n    cout<<solve();\n}",
+        "path": "02/2.5-P1962.md"
+      }
+    ],
+    "files": [
+      "02/2.5-P1962.md"
+    ]
   }
 };
 const guidesBySection = {
@@ -600,6 +648,39 @@ const guidesBySection = {
       "P1226": [
         "快速幂",
         "乘法取模"
+      ]
+    }
+  },
+  "2.5": {
+    "intro": "两道题都求斐波那契数列的第 $n$ 项。力扣的 $n$ 最大为 30，适合先练递推。洛谷的 $n$ 可以接近 $2^{63}$，需要把很多次递推合并起来计算。",
+    "concepts": [
+      [
+        "滚动递推",
+        "每个新值只依赖前两项。用两个变量保存它们，算出新值后同时更新这两个变量，就能继续往后推。"
+      ],
+      [
+        "状态向量与转移矩阵",
+        "把相邻两项写成一个列向量。矩阵第一行的两个 1 把它们相加，第二行的 1 和 0 保留原来的第一项。乘一次矩阵就完成一次递推。"
+      ],
+      [
+        "矩阵快速幂",
+        "沿用第 2.4 节的重复平方，把初始结果换成单位矩阵，乘法换成矩阵乘法。从第 1 项推到第 $n$ 项需要 $n-1$ 步，因此求的是 $A^{n-1}$。"
+      ],
+      [
+        "取模与整数范围",
+        "P1962 要求对 $10^9+7$ 取模。用 64 位整数保存指数和乘积，计算矩阵元素时每次乘法和累加后都取模。"
+      ]
+    ],
+    "tags": {
+      "LC 509": [
+        "滚动递推",
+        "构造转移矩阵",
+        "初始状态"
+      ],
+      "P1962": [
+        "矩阵快速幂",
+        "乘加取模",
+        "64 位整数"
       ]
     }
   }
